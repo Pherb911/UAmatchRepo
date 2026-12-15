@@ -140,8 +140,12 @@
   // ---------- Settings ----------
   const NAME = { p1: "Pherb", p2: "Opponent" };      // change "Pherb" to your name
   const TRIGGER_LABEL = { draw: "Draw", active: "Active", special: "Special",
-                          color: "Color", final: "Final", none: "No trigger" };
-  const TRIGGER_ORDER = ["draw", "active", "special", "color", "final", "none"];
+                          color: "Color", final: "Final", get: "Get", raid: "Raid", none: "No trigger" };
+  const TRIGGER_ORDER = ["draw", "active", "special", "color", "final", "get", "raid", "none"];
+  // What a "false trigger" means for each trigger type
+  const FALSE_LABEL = { get: "declined", raid: "failed, taken to hand" };
+  const FALSE_SHORT = { get: "declined", raid: "failed" };
+  const falseLabel = n => FALSE_LABEL[n] || "no effect";
 
   // When this page is hosted online (not on your own PC) it runs read-only for your friend.
   const SHARED = !["127.0.0.1", "localhost"].includes(location.hostname);
@@ -182,7 +186,7 @@
   function eventText(ev) {
     if (ev.kind === "trigger") {
       if (ev.name === "none") return `${who(ev.target)} hit, <b>no trigger</b>`;
-      return `<b>${esc(TRIGGER_LABEL[ev.name] || ev.name)}</b> trigger, ${who(ev.target)} hit${ev.false_trigger ? ' <span class="warn">· no effect</span>' : ""}`;
+      return `<b>${esc(TRIGGER_LABEL[ev.name] || ev.name)}</b> trigger, ${who(ev.target)} hit${ev.false_trigger ? ` <span class="warn">· ${esc(falseLabel(ev.name))}</span>` : ""}`;
     }
     if (ev.kind === "turn") return `Turn ${ev.number} begins${ev.player ? ", " + who(ev.player) + "'s turn" : ""}`;
     if (ev.kind === "ap_unused") return `<span class="warn">Unused action point</span>`;
@@ -298,7 +302,7 @@
               <button class="small" id="apu">Remove last</button>
             </div>
             <div class="apbox">
-              <div class="grow"><span class="warn" id="fn">0</span> false triggers (no effect) this match
+              <div class="grow"><span class="warn" id="fn">0</span> false triggers this match
                 <span class="t" id="ft"></span></div>
               <button class="small" id="fu">Remove last</button>
             </div>
@@ -600,7 +604,7 @@
       const col = e.target === "p1" ? "#f4c542" : "#ff6b5a";
       const v = e.life ? e.life[e.target] : 0;
       marks += e.false_trigger
-        ? `<circle cx="${x(e.t)}" cy="${y(v)}" r="7" fill="#12142b" stroke="#ffa94d" stroke-width="3"><title>${esc(fmt(e.t))} ${esc(TRIGGER_LABEL[e.name])} on ${esc(NAME[e.target])}: false trigger (no effect)</title></circle>`
+        ? `<circle cx="${x(e.t)}" cy="${y(v)}" r="7" fill="#12142b" stroke="#ffa94d" stroke-width="3"><title>${esc(fmt(e.t))} ${esc(TRIGGER_LABEL[e.name])} on ${esc(NAME[e.target])}: false trigger (${esc(falseLabel(e.name))})</title></circle>`
         : `<circle cx="${x(e.t)}" cy="${y(v)}" r="6" fill="${col}" stroke="#12142b" stroke-width="2"><title>${esc(fmt(e.t))} ${esc(TRIGGER_LABEL[e.name])} on ${esc(NAME[e.target])}</title></circle>`;
     });
 
@@ -611,7 +615,7 @@
 
     return `<div class="legend"><span><i style="background:#f4c542"></i>${esc(NAME.p1)}</span>
               <span><i style="background:#ff6b5a"></i>${esc(NAME.p2)}</span>
-              <span>Dots mark triggers (<span class="warn">orange rings</span> did nothing), <span class="warn">diamonds</span> mark unused action points. Dashed lines mark new turns.</span></div>
+              <span>Dots mark triggers (<span class="warn">orange rings</span> are false triggers), <span class="warn">diamonds</span> mark unused action points. Dashed lines mark new turns.</span></div>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Life totals over the match">
         ${grid}${turns}
         <path d="${step("p2")}" fill="none" stroke="#ff6b5a" stroke-width="3" stroke-linejoin="round"/>
@@ -636,7 +640,7 @@
     });
     const tot = id2 => Object.values(cnt[id2]).reduce((a, b) => a + b, 0);
     const ftot = id2 => Object.values(fcnt[id2]).reduce((a, b) => a + b, 0);
-    const cell = (c, f) => `${c}${f ? ` <span class="warn" title="false triggers (no effect)">(${f} no effect)</span>` : ""}`;
+    const cell = (c, f, k) => `${c}${f ? ` <span class="warn" title="false triggers">(${f} ${esc(FALSE_SHORT[k] || "no effect")})</span>` : ""}`;
     const falseEvents = m.events.filter(e => e.kind === "trigger" && e.false_trigger);
 
     const apEvents = m.events.filter(e => e.kind === "ap_unused");
@@ -651,7 +655,7 @@
       if (!txt && !hits.length && !ap && n > (m.final_turn || 1)) continue;
       turnsHtml += `<div class="turnentry"><div class="h">Turn ${n} &middot; ${who(turnOwner(m, n))}${n === 1 ? ' <span class="t">(first)</span>' : ""}</div>
         ${ap ? `<div class="warn" style="font-size:14px">Unused action point${ap > 1 ? "s" : ""}${ap > 1 ? " ×" + ap : ""}</div>` : ""}
-        ${hits.length ? `<div class="t">${hits.map(h => `${esc(TRIGGER_LABEL[h.name])} on ${esc(NAME[h.target])}${h.false_trigger ? " (no effect)" : ""}`).join(", ")}</div>` : ""}
+        ${hits.length ? `<div class="t">${hits.map(h => `${esc(TRIGGER_LABEL[h.name])} on ${esc(NAME[h.target])}${h.false_trigger ? " (" + falseLabel(h.name) + ")" : ""}`).join(", ")}</div>` : ""}
         <div class="body">${txt ? esc(txt) : '<span class="empty">No notes for this turn.</span>'}</div></div>`;
     }
 
@@ -681,7 +685,7 @@
         <div class="card">
           <h3>Triggers revealed</h3>
           <table><thead><tr><th>Trigger</th><th class="num">${esc(NAME.p1)}</th><th class="num">${esc(NAME.p2)}</th></tr></thead><tbody>
-            ${TRIGGER_ORDER.map(k => `<tr><td>${esc(TRIGGER_LABEL[k])}</td><td class="num">${cell(cnt.p1[k] || 0, fcnt.p1[k])}</td><td class="num">${cell(cnt.p2[k] || 0, fcnt.p2[k])}</td></tr>`).join("")}
+            ${TRIGGER_ORDER.map(k => `<tr><td>${esc(TRIGGER_LABEL[k])}</td><td class="num">${cell(cnt.p1[k] || 0, fcnt.p1[k], k)}</td><td class="num">${cell(cnt.p2[k] || 0, fcnt.p2[k], k)}</td></tr>`).join("")}
             <tr><td><b>Total hits</b></td><td class="num"><b>${cell(tot("p1"), ftot("p1"))}</b></td><td class="num"><b>${cell(tot("p2"), ftot("p2"))}</b></td></tr>
           </tbody></table>
         </div>
