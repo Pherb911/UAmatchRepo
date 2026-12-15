@@ -177,5 +177,173 @@
    "p2": 0
   },
   "final_turn": 3
+ },
+ {
+  "id": "20261215-131742",
+  "started": "2026-12-15T13:17:42",
+  "p1_deck": "Todo",
+  "p2_deck": "Toguro",
+  "p2_name": "Test 2",
+  "first": "p2",
+  "turn": 7,
+  "turn_text": {},
+  "notes": [],
+  "events": [
+   {
+    "t": 9.4,
+    "turn": 2,
+    "kind": "turn",
+    "number": 2,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 17.5,
+    "turn": 3,
+    "kind": "turn",
+    "number": 3,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 23.4,
+    "turn": 4,
+    "kind": "turn",
+    "number": 4,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 30.2,
+    "turn": 5,
+    "kind": "turn",
+    "number": 5,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 35.3,
+    "turn": 5,
+    "kind": "trigger",
+    "name": "draw",
+    "target": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 7
+    }
+   },
+   {
+    "t": 38.9,
+    "turn": 6,
+    "kind": "turn",
+    "number": 6,
+    "player": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 7
+    }
+   },
+   {
+    "t": 49.3,
+    "turn": 6,
+    "kind": "trigger",
+    "name": "final",
+    "target": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 52.3,
+    "turn": 6,
+    "kind": "trigger",
+    "name": "draw",
+    "target": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 5
+    }
+   },
+   {
+    "t": 53.4,
+    "turn": 6,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 4
+    }
+   },
+   {
+    "t": 55.9,
+    "turn": 7,
+    "kind": "turn",
+    "number": 7,
+    "player": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 4
+    }
+   },
+   {
+    "t": 61.2,
+    "turn": 7,
+    "kind": "trigger",
+    "name": "draw",
+    "target": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 4
+    }
+   },
+   {
+    "t": 63.2,
+    "turn": 7,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 4
+    }
+   },
+   {
+    "t": 71.5,
+    "turn": 7,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p1",
+    "life": {
+     "p1": 3,
+     "p2": 4
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-15T13:21:22",
+  "duration": 220.3,
+  "result": "draw",
+  "end_life": {
+   "p1": 3,
+   "p2": 4
+  },
+  "final_turn": 7
  }
 ]
