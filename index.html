@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #12142b;
+    --ink-2: #1b1f40;
+    --ink-3: #262b55;
+    --washi: #f3ead7;
+    --muted: #a9a6c4;
+    --gold: #d9a441;
+    --me: #f4c542;
+    --opp: #ff6b5a;
+    --good: #5fd49a;
+    --bad: #ff5d5d;
+    --line: rgba(243, 234, 215, .14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--washi);
+    font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header { display: flex; align-items: center; gap: 28px; padding: 16px 28px;
+    background: var(--ink-2); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header h1 { margin: 0; font: 22px "Dela Gothic One", sans-serif; letter-spacing: .04em; color: var(--gold); }
+  nav { display: flex; gap: 6px; }
+  nav a { padding: 8px 16px; border-radius: 8px; color: var(--muted); font-weight: 600; }
+  nav a.active { background: var(--ink-3); color: var(--washi); text-decoration: none; }
+  #clock { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 28px 60px; }
+  h2 { font: 20px "Dela Gothic One", sans-serif; margin: 0 0 14px; color: var(--washi); }
+  h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  .card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .stack { display: grid; gap: 18px; align-content: start; }
+
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input[type=text], select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--ink); color: var(--washi); font: inherit; }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 160px; }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--washi); }
+
+  button { font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--ink-3); color: var(--washi); }
+  button:hover { filter: brightness(1.2); }
+  button.primary { background: var(--gold); color: #1b1300; border-color: transparent; }
+  button.win  { background: #1d5a3f; border-color: var(--good); }
+  button.loss { background: #5a1f24; border-color: var(--bad); }
+  button.danger { color: var(--bad); }
+  button.small { padding: 6px 10px; font-size: 13px; }
+
+  /* Life */
+  .lives { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .life { border: 2px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; position: relative; }
+  .life.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(217,164,65,.25); }
+  .life .who { color: var(--muted); font-weight: 600; }
+  .life .num { font: 64px/1.1 "Dela Gothic One", sans-serif; }
+  .life.me .num { color: var(--me); }
+  .life.opp .num { color: var(--opp); }
+  .life .tag { position: absolute; top: 8px; right: 10px; font-size: 12px; color: var(--gold); font-weight: 700; opacity: 0; }
+  .life.active .tag { opacity: 1; }
+
+  .turnbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .turnbar .label { flex: 1; font-size: 18px; font-weight: 700; }
+  .turnbar .sub { color: var(--muted); font-weight: 400; font-size: 14px; }
+  .saved { color: var(--good); font-size: 13px; height: 18px; margin-top: 6px; }
+
+  /* Lists */
+  ul.log { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; }
+  ul.log li { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid var(--line); align-items: baseline; }
+  ul.log li:last-child { border-bottom: 0; }
+  .t { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+  .lifepair { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--ink-3); }
+  .pill.win { background: #1d5a3f; color: #aef0cf; }
+  .pill.loss { background: #5a1f24; color: #ffc4c4; }
+  .pill.draw, .pill.unfinished { background: var(--ink-3); color: var(--muted); }
+  .me-c { color: var(--me); font-weight: 700; }
+  .opp-c { color: var(--opp); font-weight: 700; }
+  .empty { color: var(--muted); font-style: italic; }
+  .warn { color: #ffa94d; font-weight: 700; }
+  .apbox { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--ink); }
+  .apbox .grow { flex: 1; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.click { cursor: pointer; }
+  tr.click:hover td { background: var(--ink-3); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat .v { font: 28px "Dela Gothic One", sans-serif; }
+  .stat .k { color: var(--muted); font-size: 13px; }
+
+  .turnentry { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .turnentry:last-child { border-bottom: 0; }
+  .turnentry .h { font-weight: 700; margin-bottom: 2px; }
+  .turnentry .body { white-space: pre-wrap; color: #ddd6c4; }
+
+  .chartwrap svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 18px; color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; }
+  .toolbar .grow { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Match tracker</h1>
+  <nav>
+    <a href="#/live" id="nav-live">Live match</a>
+    <a href="#/history" id="nav-history">History</a>
+  </nav>
+  <div id="clock"></div>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+  // ---------- Settings ----------
+  const NAME = { p1: "Pherb", p2: "Opponent" };      // change "Pherb" to your name
+  const TRIGGER_LABEL = { draw: "Draw", active: "Active", special: "Special",
+                          color: "Color", final: "Final", none: "No trigger" };
+  const TRIGGER_ORDER = ["draw", "active", "special", "color", "final", "none"];
+
+  // When this page is hosted online (not on your own PC) it runs read-only for your friend.
+  const SHARED = !["127.0.0.1", "localhost"].includes(location.hostname);
+
+  const app = document.getElementById("app");
+  const clock = document.getElementById("clock");
+
+  // ---------- Helpers ----------
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = t => {
+    t = Math.max(0, Math.round(t));
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    const mm = String(m).padStart(h ? 2 : 1, "0"), ss = String(s).padStart(2, "0");
+    return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  };
+  const who = id => `<span class="${id === "p1" ? "me-c" : "opp-c"}">${esc(NAME[id])}</span>`;
+  const turnOwner = (m, n) => (n % 2 === 1) ? m.first : (m.first === "p1" ? "p2" : "p1");
+  const pct = (w, n) => n ? Math.round(100 * w / n) + "%" : "–";
+  const dateStr = iso => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+
+  async function api(path, body) {
+    if (SHARED) {                                   // hosted copy: read the published file
+      if (path !== "/api/matches") return null;
+      try {
+        const r = await fetch("matches.json?t=" + Date.now());
+        return r.ok ? await r.json() : [];
+      } catch (e) { return []; }
+    }
+    const opt = body === undefined ? {} : {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const r = await fetch(path, opt);
+    return r.json();
+  }
+
+  function eventText(ev) {
+    if (ev.kind === "trigger") {
+      if (ev.name === "none") return `${who(ev.target)} hit, <b>no trigger</b>`;
+      return `<b>${esc(TRIGGER_LABEL[ev.name] || ev.name)}</b> trigger, ${who(ev.target)} hit`;
+    }
+    if (ev.kind === "turn") return `Turn ${ev.number} begins${ev.player ? ", " + who(ev.player) + "'s turn" : ""}`;
+    if (ev.kind === "ap_unused") return `<span class="warn">Unused action point</span>`;
+    if (ev.kind === "adjust") {
+      const a = ev.action || "";
+      if (a === "reset-all") return "Both players reset to full life";
+      if (a === "manual") return "Life changed manually";
+      const m = a.match(/^(p[12])-(damage|heal|reset)$/);
+      if (m) {
+        const verb = { damage: "-1 life", heal: "+1 life", reset: "reset to full" }[m[2]];
+        return `Correction: ${who(m[1])} ${verb}`;
+      }
+      return "Life adjusted";
+    }
+    return esc(ev.kind);
+  }
+  const lifePair = ev => ev.life ? `${ev.life.p1} – ${ev.life.p2}` : "";
+
+  // ---------- Router ----------
+  let pollTimer = null;
+  function route() {
+    clearInterval(pollTimer);
+    let h = location.hash || "#/live";
+    if (SHARED && h.startsWith("#/live")) h = "#/history";
+    document.getElementById("nav-live").classList.toggle("active", h.startsWith("#/live"));
+    document.getElementById("nav-history").classList.toggle("active", h.startsWith("#/history") || h.startsWith("#/match"));
+    if (h.startsWith("#/history")) return viewHistory();
+    if (h.startsWith("#/match/")) return viewSummary(decodeURIComponent(h.slice(8)));
+    return viewLive();
+  }
+  window.addEventListener("hashchange", route);
+
+  // ============================================================
+  //  LIVE MATCH
+  // ============================================================
+  async function viewLive() {
+    const s = await api("/api/state");
+    if (!s.match) return viewStart();
+    buildLive(s);
+  }
+
+  async function viewStart() {
+    clearInterval(pollTimer);
+    const matches = await api("/api/matches");
+    const mine = [...new Set(matches.map(m => m.p1_deck))];
+    const theirs = [...new Set(matches.map(m => m.p2_deck))];
+    const opts = arr => arr.map(d => `<option value="${esc(d)}">`).join("");
+    app.innerHTML = `
+      <div class="card" style="max-width:720px">
+        <h2>Start a match</h2>
+        <div style="margin-bottom:14px"><label for="pn">Opponent's name</label>
+          <input type="text" id="pn" placeholder="Their name or username" autocomplete="off" list="lp"></div>
+        <datalist id="lp">${[...new Set(matches.map(m => m.p2_name).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+        <div class="row" style="margin-bottom:14px">
+          <div><label for="d1">Your deck</label>
+            <input type="text" id="d1" list="l1" placeholder="e.g. Red Aggro" autocomplete="off"></div>
+          <div><label for="d2">Opponent's deck</label>
+            <input type="text" id="d2" list="l2" placeholder="e.g. Blue Control" autocomplete="off"></div>
+        </div>
+        <datalist id="l1">${opts(mine)}</datalist><datalist id="l2">${opts(theirs)}</datalist>
+        <div class="row" style="margin-bottom:14px">
+          <div><label for="first">Who goes first?</label>
+            <select id="first"><option value="p1">${esc(NAME.p1)}</option><option value="p2">${esc(NAME.p2)}</option></select></div>
+          <div><label class="check" style="margin-top:22px"><input type="checkbox" id="rl" checked>
+            Reset both life totals to full</label></div>
+        </div>
+        <button class="primary" id="go">Start match</button>
+        <p class="empty" style="margin-bottom:0">Trigger button presses, life corrections and turn changes are logged automatically once a match is running.</p>
+      </div>`;
+    document.getElementById("pn").addEventListener("input", e => {
+      document.querySelector("#first option[value=p2]").textContent = e.target.value.trim() || "Opponent";
+    });
+    document.getElementById("go").onclick = async () => {
+      await api("/api/match/start", {
+        p2_name: document.getElementById("pn").value,
+        p1_deck: document.getElementById("d1").value,
+        p2_deck: document.getElementById("d2").value,
+        first: document.getElementById("first").value,
+        reset_life: document.getElementById("rl").checked });
+      viewLive();
+    };
+  }
+
+  function buildLive(s0) {
+    app.innerHTML = `
+      <div class="grid">
+        <div class="stack">
+          <div class="card">
+            <h3>Life</h3>
+            <div class="lives">
+              <div class="life me" id="lf1"><div class="tag">ACTIVE TURN</div><div class="who">${esc(NAME.p1)}</div><div class="num" id="n1">–</div></div>
+              <div class="life opp" id="lf2"><div class="tag">ACTIVE TURN</div><div class="who" id="nm2">${esc(NAME.p2)}</div><div class="num" id="n2">–</div></div>
+            </div>
+            <div style="margin-top:12px"><label for="on">Opponent's name</label>
+              <input type="text" id="on" autocomplete="off" placeholder="Opponent"></div>
+            <div style="margin-top:12px;color:var(--muted);font-size:14px">
+              Triggers hit the player whose turn it isn't. Use the turn toggle button (or Next turn below) to pass the turn.</div>
+          </div>
+
+          <div class="card">
+            <h3>Turn</h3>
+            <div class="turnbar">
+              <button class="small" id="tp">&larr; Back</button>
+              <div class="label" id="tl"></div>
+              <button class="small primary" id="tn">Next turn &rarr;</button>
+            </div>
+            <label for="tt">What happened this turn (plays, cards, attacks)</label>
+            <textarea id="tt" placeholder="Free text. Saves automatically."></textarea>
+            <div class="saved" id="saved"></div>
+            <div class="apbox">
+              <div class="grow"><span class="warn" id="apn">0</span> unused action points this match
+                <span class="t" id="apt"></span></div>
+              <button class="small" id="apu">Remove last</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Notes: mistakes and key moments</h3>
+            <div class="row" style="margin-bottom:10px">
+              <input type="text" id="nt" placeholder="Type a note and press Enter" autocomplete="off">
+              <button id="na" style="flex:none;min-width:0">Add note</button>
+            </div>
+            <ul class="log" id="notes"></ul>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h3>Timeline (newest first)</h3>
+            <ul class="log" id="tlog" style="max-height:520px"></ul>
+          </div>
+          <div class="card">
+            <h3 id="matchinfo">Match</h3>
+            <p style="margin:0 0 12px">How did it end?</p>
+            <div class="row">
+              <button class="win" id="rw">I won</button>
+              <button class="loss" id="rl2">I lost</button>
+              <button id="rd">Draw</button>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px">
+              <button class="small" id="ru">End without result</button>
+              <button class="small danger" id="rx">Discard match</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    const $ = id => document.getElementById(id);
+    let loadedTurn = null, dirty = false, saveTimer = null, lastNotesN = -1, lastEventsN = -1;
+
+    async function saveText() {
+      const st = await api("/api/state");
+      if (!st.match) return;
+      await api("/api/match/turntext", { turn: loadedTurn, text: $("tt").value });
+      dirty = false;
+      $("saved").textContent = "Saved";
+      setTimeout(() => { if ($("saved")) $("saved").textContent = ""; }, 1500);
+    }
+    $("tt").addEventListener("input", () => {
+      dirty = true; $("saved").textContent = "";
+      clearTimeout(saveTimer); saveTimer = setTimeout(saveText, 700);
+    });
+
+    async function changeTurn(action) {
+      if (dirty) { clearTimeout(saveTimer); await saveText(); }
+      await api("/api/match/turn", { action });
+      refresh();
+    }
+    $("tn").onclick = () => changeTurn("next");
+    $("tp").onclick = () => changeTurn("prev");
+    let nameTimer = null;
+    $("on").addEventListener("input", () => {
+      $("nm2").textContent = $("on").value.trim() || "Opponent";
+      clearTimeout(nameTimer);
+      nameTimer = setTimeout(() => api("/api/match/opponent", { name: $("on").value }), 500);
+    });
+    $("apu").onclick = async () => { await api("/api/match/ap_undo", {}); lastEventsN = -1; refresh(); };
+
+    async function addNote() {
+      const v = $("nt").value.trim();
+      if (!v) return;
+      await api("/api/match/note", { text: v });
+      $("nt").value = "";
+      refresh();
+    }
+    $("na").onclick = addNote;
+    $("nt").addEventListener("keydown", e => { if (e.key === "Enter") addNote(); });
+
+    async function finish(result) {
+      if (dirty) { clearTimeout(saveTimer); await saveText(); }
+      const m = await api("/api/match/end", { result });
+      if (m && m.id) location.hash = "#/match/" + encodeURIComponent(m.id);
+    }
+    $("rw").onclick = () => finish("win");
+    $("rl2").onclick = () => finish("loss");
+    $("rd").onclick = () => finish("draw");
+    $("ru").onclick = () => finish("unfinished");
+    $("rx").onclick = async () => {
+      if (!confirm("Discard this match and everything logged in it?")) return;
+      await api("/api/match/discard", {});
+      viewLive();
+    };
+
+    function paint(s) {
+      const m = s.match;
+      if (!m) { viewStart(); return; }
+      NAME.p2 = m.p2_name || "Opponent";
+      $("nm2").textContent = NAME.p2;
+      if (document.activeElement !== $("on")) $("on").value = m.p2_name && m.p2_name !== "Opponent" ? m.p2_name : "";
+      $("n1").textContent = s.life.p1;
+      $("n2").textContent = s.life.p2;
+      $("lf1").classList.toggle("active", s.active === "p1");
+      $("lf2").classList.toggle("active", s.active === "p2");
+      clock.textContent = "Match time " + fmt(m.elapsed);
+      $("matchinfo").textContent = `${m.p1_deck} vs ${m.p2_deck}`;
+
+      const owner = turnOwner(m, m.turn);
+      $("tl").innerHTML = `Turn ${m.turn} <span class="sub">${esc(NAME[owner])}'s turn${m.turn === 1 ? " (first)" : ""}</span>`;
+      if (loadedTurn !== m.turn) {
+        if (dirty && loadedTurn !== null) {      // turn passed (e.g. from the Stream Deck) while typing
+          clearTimeout(saveTimer);
+          api("/api/match/turntext", { turn: loadedTurn, text: $("tt").value });
+          dirty = false;
+        }
+        loadedTurn = m.turn;
+        $("tt").value = (m.turn_text || {})[String(m.turn)] || "";
+        dirty = false;
+      }
+
+      const aps = m.events.filter(e => e.kind === "ap_unused");
+      $("apn").textContent = aps.length;
+      const thisTurn = aps.filter(e => e.turn === m.turn).length;
+      $("apt").textContent = thisTurn ? `(${thisTurn} this turn)` : "";
+      $("apu").disabled = !aps.length;
+
+      if (m.events.length !== lastEventsN) {
+        lastEventsN = m.events.length;
+        $("tlog").innerHTML = m.events.length
+          ? [...m.events].reverse().map(ev =>
+              `<li><span class="t">${fmt(ev.t)}</span><span>${eventText(ev)} <span class="t">&middot; turn ${ev.turn}</span></span>
+               <span class="lifepair">${lifePair(ev)}</span></li>`).join("")
+          : `<li class="empty" style="display:block">Nothing yet. Press a trigger button on your Stream Deck.</li>`;
+      }
+      if (m.notes.length !== lastNotesN) {
+        lastNotesN = m.notes.length;
+        $("notes").innerHTML = m.notes.length
+          ? [...m.notes].reverse().map(n =>
+              `<li><span class="t">${fmt(n.t)}</span><span>${esc(n.text)}</span><span class="t">turn ${n.turn}</span></li>`).join("")
+          : `<li class="empty" style="display:block">No notes yet.</li>`;
+      }
+    }
+
+    async function refresh() { try { paint(await api("/api/state")); } catch (e) {} }
+    paint(s0);
+    pollTimer = setInterval(refresh, 1200);
+  }
+
+  // ============================================================
+  //  HISTORY + RECORD
+  // ============================================================
+  async function shareCard() {
+    if (SHARED) return "";
+    let st;
+    try { st = await api("/api/share"); } catch (e) { return ""; }
+    if (!st || !st.configured) {
+      return `<div class="card" style="margin-top:18px"><h3>Share with a friend</h3>
+        <p style="margin:0" class="empty">Not set up yet. Copy <b>share-config.example.json</b> to <b>share-config.json</b>
+        and fill it in to publish your match history online.</p></div>`;
+    }
+    const when = st.last_ok ? new Date(st.last_ok).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "not yet";
+    return `<div class="card" style="margin-top:18px"><h3>Share with a friend</h3>
+      <p style="margin:0 0 8px">Your friend's link: <a href="${esc(st.url)}" target="_blank" rel="noopener">${esc(st.url)}</a></p>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:14px">
+        Updates automatically after each finished match. Last published: ${esc(when)}${st.busy ? " (uploading...)" : ""}.
+        Notes ${st.include_notes ? "are included" : "are not included"}; opponent names ${st.include_opponent_names ? "are included" : "are hidden"}.
+        The site is public to anyone with the link.</p>
+      ${st.last_error ? `<p class="warn" style="margin:0 0 10px">Last upload problem: ${esc(st.last_error)}</p>` : ""}
+      <button class="small" id="pubnow">Publish now</button></div>`;
+  }
+
+  async function viewHistory() {
+    clock.textContent = "";
+    NAME.p2 = "Opponent";
+    const all = await api("/api/matches");
+    const done = all.filter(m => m.result !== "unfinished");
+    const w = done.filter(m => m.result === "win").length;
+    const l = done.filter(m => m.result === "loss").length;
+    const d = done.filter(m => m.result === "draw").length;
+
+    // matchup table
+    const mu = {};
+    done.forEach(m => {
+      const k = m.p1_deck + "\u0000" + m.p2_deck;
+      (mu[k] = mu[k] || { a: m.p1_deck, b: m.p2_deck, w: 0, l: 0, d: 0 })[
+        m.result === "win" ? "w" : m.result === "loss" ? "l" : "d"]++;
+    });
+    const rows = Object.values(mu).sort((x, y) => (y.w + y.l + y.d) - (x.w + x.l + x.d));
+
+    // by your deck
+    const bd = {};
+    done.forEach(m => {
+      const o = bd[m.p1_deck] = bd[m.p1_deck] || { w: 0, l: 0, d: 0 };
+      o[m.result === "win" ? "w" : m.result === "loss" ? "l" : "d"]++;
+    });
+
+    // by opponent name
+    const bo = {};
+    done.forEach(m => {
+      const k = m.p2_name && m.p2_name !== "Opponent" ? m.p2_name : null;
+      if (!k) return;
+      const o = bo[k] = bo[k] || { w: 0, l: 0, d: 0 };
+      o[m.result === "win" ? "w" : m.result === "loss" ? "l" : "d"]++;
+    });
+
+    app.innerHTML = `
+      <div class="stats">
+        <div class="stat"><div class="v">${all.length}</div><div class="k">Matches logged</div></div>
+        <div class="stat"><div class="v">${w}-${l}${d ? "-" + d : ""}</div><div class="k">Record (W-L${d ? "-D" : ""})</div></div>
+        <div class="stat"><div class="v">${pct(w, done.length)}</div><div class="k">Win rate</div></div>
+        <div class="stat"><div class="v">${all.length ? (all.reduce((a, m) => a + m.events.filter(e => e.kind === "ap_unused").length, 0) / all.length).toFixed(1) : "–"}</div><div class="k">Unused action points per match</div></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Record by matchup</h3>
+          ${rows.length ? `<table><thead><tr><th>Your deck</th><th>Opponent's deck</th><th class="num">W-L</th><th class="num">Win %</th></tr></thead><tbody>
+            ${rows.map(r => `<tr><td>${esc(r.a)}</td><td>${esc(r.b)}</td><td class="num">${r.w}-${r.l}${r.d ? "-" + r.d : ""}</td><td class="num">${pct(r.w, r.w + r.l + r.d)}</td></tr>`).join("")}
+          </tbody></table>` : `<p class="empty">Finish a match to see matchups here.</p>`}
+        </div>
+        <div class="card">
+          <h3>Record by your deck</h3>
+          ${Object.keys(bd).length ? `<table><thead><tr><th>Deck</th><th class="num">W-L</th><th class="num">Win %</th></tr></thead><tbody>
+            ${Object.entries(bd).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.w}-${v.l}${v.d ? "-" + v.d : ""}</td><td class="num">${pct(v.w, v.w + v.l + v.d)}</td></tr>`).join("")}
+          </tbody></table>` : `<p class="empty">Nothing yet.</p>`}
+        </div>
+      </div>
+      ${Object.keys(bo).length ? `<div class="card" style="margin-top:18px"><h3>Record by opponent</h3>
+        <table><thead><tr><th>Opponent</th><th class="num">Matches</th><th class="num">W-L</th><th class="num">Win %</th></tr></thead><tbody>
+        ${Object.entries(bo).sort((a, b) => (b[1].w + b[1].l + b[1].d) - (a[1].w + a[1].l + a[1].d)).map(([k, v]) =>
+          `<tr><td>${esc(k)}</td><td class="num">${v.w + v.l + v.d}</td><td class="num">${v.w}-${v.l}${v.d ? "-" + v.d : ""}</td><td class="num">${pct(v.w, v.w + v.l + v.d)}</td></tr>`).join("")}
+        </tbody></table></div>` : ""}
+      <div class="card" style="margin-top:18px">
+        <h3>All matches</h3>
+        ${all.length ? `<table><thead><tr><th>Date</th><th>Your deck</th><th>Opponent</th><th>Opponent's deck</th><th>Result</th><th class="num">Turns</th><th class="num">Unused AP</th><th class="num">Length</th></tr></thead><tbody>
+          ${[...all].reverse().map(m => `<tr class="click" data-id="${esc(m.id)}">
+            <td>${esc(dateStr(m.started))}</td><td>${esc(m.p1_deck)}</td><td>${esc(m.p2_name || "–")}</td><td>${esc(m.p2_deck)}</td>
+            <td><span class="pill ${m.result}">${esc(m.result === "win" ? "Win" : m.result === "loss" ? "Loss" : m.result === "draw" ? "Draw" : "No result")}</span></td>
+            <td class="num">${m.final_turn || "–"}</td><td class="num">${m.events.filter(e => e.kind === "ap_unused").length}</td><td class="num">${fmt(m.duration || 0)}</td></tr>`).join("")}
+        </tbody></table>` : `<p class="empty">No matches yet.${SHARED ? "" : " Start one on the Live match tab."}</p>`}
+      </div>${await shareCard()}`;
+    const pub = document.getElementById("pubnow");
+    if (pub) pub.onclick = async () => { pub.disabled = true; pub.textContent = "Uploading..."; await fetch("/publish"); setTimeout(viewHistory, 3000); };
+    app.querySelectorAll("tr.click").forEach(tr =>
+      tr.onclick = () => location.hash = "#/match/" + encodeURIComponent(tr.dataset.id));
+  }
+
+  // ============================================================
+  //  POST-MATCH SUMMARY
+  // ============================================================
+  function lifeChart(m) {
+    const W = 1100, H = 360, L = 46, R = 20, T = 20, B = 40;
+    const dur = Math.max(m.duration || 0, ...(m.events.map(e => e.t)), 10);
+    const max = 7;
+    const x = t => L + (t / dur) * (W - L - R);
+    const y = v => T + (1 - v / max) * (H - T - B);
+
+    const pts = [{ t: 0, life: m.start_life }];
+    m.events.forEach(e => { if (e.life) pts.push({ t: e.t, life: e.life }); });
+    pts.push({ t: dur, life: m.end_life || pts[pts.length - 1].life });
+
+    const step = id => {
+      let d = `M ${x(0)} ${y(pts[0].life[id])}`;
+      for (let i = 1; i < pts.length; i++) {
+        d += ` H ${x(pts[i].t)} V ${y(pts[i].life[id])}`;
+      }
+      return d;
+    };
+
+    let grid = "";
+    for (let v = 0; v <= max; v++) {
+      grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(243,234,215,.1)"/>
+               <text x="${L - 10}" y="${y(v) + 4}" text-anchor="end" fill="#a9a6c4" font-size="12">${v}</text>`;
+    }
+    const ticks = 6;
+    for (let i = 0; i <= ticks; i++) {
+      const t = (dur / ticks) * i;
+      grid += `<text x="${x(t)}" y="${H - 14}" text-anchor="middle" fill="#a9a6c4" font-size="12">${fmt(t)}</text>`;
+    }
+
+    // turn boundaries
+    let turns = "";
+    m.events.filter(e => e.kind === "turn").forEach(e => {
+      turns += `<line x1="${x(e.t)}" x2="${x(e.t)}" y1="${T}" y2="${H - B}" stroke="rgba(243,234,215,.18)" stroke-dasharray="3 5"/>
+                <text x="${x(e.t) + 4}" y="${T + 11}" fill="#a9a6c4" font-size="11">T${e.number}</text>`;
+    });
+
+    // trigger markers on the hit player's line
+    let marks = "";
+    m.events.filter(e => e.kind === "trigger").forEach(e => {
+      const col = e.target === "p1" ? "#f4c542" : "#ff6b5a";
+      const v = e.life ? e.life[e.target] : 0;
+      marks += `<circle cx="${x(e.t)}" cy="${y(v)}" r="6" fill="${col}" stroke="#12142b" stroke-width="2"><title>${esc(fmt(e.t))} ${esc(TRIGGER_LABEL[e.name])} on ${esc(NAME[e.target])}</title></circle>`;
+    });
+
+    m.events.filter(e => e.kind === "ap_unused").forEach(e => {
+      const cx = x(e.t), cy = y(0) - 12;
+      marks += `<path d="M ${cx} ${cy - 8} L ${cx + 8} ${cy} L ${cx} ${cy + 8} L ${cx - 8} ${cy} Z" fill="#ffa94d" stroke="#12142b" stroke-width="2"><title>${esc(fmt(e.t))} unused action point (turn ${e.turn})</title></path>`;
+    });
+
+    return `<div class="legend"><span><i style="background:#f4c542"></i>${esc(NAME.p1)}</span>
+              <span><i style="background:#ff6b5a"></i>${esc(NAME.p2)}</span>
+              <span>Dots mark triggers, <span class="warn">diamonds</span> mark unused action points. Dashed lines mark new turns.</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Life totals over the match">
+        ${grid}${turns}
+        <path d="${step("p2")}" fill="none" stroke="#ff6b5a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="${step("p1")}" fill="none" stroke="#f4c542" stroke-width="3" stroke-linejoin="round" transform="translate(0,-2)"/>
+        ${marks}
+      </svg>`;
+  }
+
+  async function viewSummary(id) {
+    clock.textContent = "";
+    const all = await api("/api/matches");
+    const m = all.find(x => x.id === id);
+    if (!m) { app.innerHTML = `<p class="empty">Match not found. <a href="#/history">Back to history</a></p>`; return; }
+
+    NAME.p2 = m.p2_name || "Opponent";
+
+    // trigger counts
+    const cnt = { p1: {}, p2: {} };
+    m.events.filter(e => e.kind === "trigger").forEach(e => {
+      cnt[e.target][e.name] = (cnt[e.target][e.name] || 0) + 1;
+    });
+    const tot = id2 => Object.values(cnt[id2]).reduce((a, b) => a + b, 0);
+
+    const apEvents = m.events.filter(e => e.kind === "ap_unused");
+
+    // turns
+    const lastTurn = Math.max(m.final_turn || 1, ...Object.keys(m.turn_text || {}).map(Number));
+    let turnsHtml = "";
+    for (let n = 1; n <= lastTurn; n++) {
+      const txt = (m.turn_text || {})[String(n)] || "";
+      const hits = m.events.filter(e => e.turn === n && e.kind === "trigger");
+      const ap = apEvents.filter(e => e.turn === n).length;
+      if (!txt && !hits.length && !ap && n > (m.final_turn || 1)) continue;
+      turnsHtml += `<div class="turnentry"><div class="h">Turn ${n} &middot; ${who(turnOwner(m, n))}${n === 1 ? ' <span class="t">(first)</span>' : ""}</div>
+        ${ap ? `<div class="warn" style="font-size:14px">Unused action point${ap > 1 ? "s" : ""}${ap > 1 ? " ×" + ap : ""}</div>` : ""}
+        ${hits.length ? `<div class="t">${hits.map(h => `${esc(TRIGGER_LABEL[h.name])} on ${esc(NAME[h.target])}`).join(", ")}</div>` : ""}
+        <div class="body">${txt ? esc(txt) : '<span class="empty">No notes for this turn.</span>'}</div></div>`;
+    }
+
+    const resText = { win: "Win", loss: "Loss", draw: "Draw", unfinished: "No result" }[m.result];
+    const e = m.end_life || {};
+
+    app.innerHTML = `
+      <div class="toolbar">
+        <a href="#/history">&larr; All matches</a><span class="grow"></span>
+        ${SHARED ? "" : '<button class="small danger" id="del">Delete match</button>'}
+      </div>
+      <h2>${esc(NAME.p1)} <span style="color:var(--muted)">vs</span> ${esc(NAME.p2)}
+        <span class="pill ${m.result}" style="vertical-align:middle;margin-left:8px">${resText}</span></h2>
+      <p style="margin:-6px 0 16px;color:var(--muted)">${esc(m.p1_deck)} vs ${esc(m.p2_deck)}</p>
+      <div class="stats">
+        <div class="stat"><div class="v">${m.final_turn || 1}</div><div class="k">Turns</div></div>
+        <div class="stat"><div class="v">${fmt(m.duration || 0)}</div><div class="k">Match length</div></div>
+        <div class="stat"><div class="v">${e.p1 ?? "–"} – ${e.p2 ?? "–"}</div><div class="k">Final life (${esc(NAME.p1)} – ${esc(NAME.p2)})</div></div>
+        <div class="stat"><div class="v" style="${apEvents.length ? "color:#ffa94d" : ""}">${apEvents.length}</div><div class="k">Unused action points${apEvents.length ? " (turns " + [...new Set(apEvents.map(e => e.turn))].join(", ") + ")" : ""}</div></div>
+        <div class="stat"><div class="v" style="font-size:20px;padding-top:6px">${esc(NAME[m.first])}</div><div class="k">Went first &middot; ${esc(dateStr(m.started))}</div></div>
+      </div>
+
+      <div class="card chartwrap" style="margin-bottom:18px"><h3>Life over time</h3>${lifeChart(m)}</div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Triggers revealed</h3>
+          <table><thead><tr><th>Trigger</th><th class="num">${esc(NAME.p1)}</th><th class="num">${esc(NAME.p2)}</th></tr></thead><tbody>
+            ${TRIGGER_ORDER.map(k => `<tr><td>${esc(TRIGGER_LABEL[k])}</td><td class="num">${cnt.p1[k] || 0}</td><td class="num">${cnt.p2[k] || 0}</td></tr>`).join("")}
+            <tr><td><b>Total hits</b></td><td class="num"><b>${tot("p1")}</b></td><td class="num"><b>${tot("p2")}</b></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card">
+          <h3>Notes: mistakes and key moments</h3>
+          ${m.notes.length ? `<ul class="log" style="max-height:none">${m.notes.map(n =>
+            `<li><span class="t">${fmt(n.t)}</span><span>${esc(n.text)}</span><span class="t">turn ${n.turn}</span></li>`).join("")}</ul>`
+            : `<p class="empty">No notes were added.</p>`}
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:18px">
+        <div class="card"><h3>Turn by turn</h3>${turnsHtml || '<p class="empty">No turns logged.</p>'}</div>
+        <div class="card"><h3>Full timeline</h3>
+          ${m.events.length ? `<ul class="log" style="max-height:none">${m.events.map(ev =>
+            `<li><span class="t">${fmt(ev.t)}</span><span>${eventText(ev)} <span class="t">&middot; turn ${ev.turn}</span></span><span class="lifepair">${lifePair(ev)}</span></li>`).join("")}</ul>`
+            : '<p class="empty">No events were logged.</p>'}
+        </div>
+      </div>`;
+
+    const delBtn = document.getElementById("del");
+    if (delBtn) delBtn.onclick = async () => {
+      if (!confirm("Delete this match permanently?")) return;
+      await api(`/api/matches/${encodeURIComponent(m.id)}/delete`, {});
+      location.hash = "#/history";
+    };
+  }
+
+  if (SHARED) {
+    document.getElementById("nav-live").style.display = "none";
+    document.querySelector("header h1").textContent = NAME.p1 + "'s matches";
+    document.title = NAME.p1 + "'s matches";
+  }
+  route();
+})();
+</script>
+</body>
+</html>
