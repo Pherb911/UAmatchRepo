@@ -955,5 +955,84 @@
    "p2": 1
   },
   "final_turn": 13
+ },
+ {
+  "id": "20261215-163915",
+  "started": "2026-12-15T16:39:15",
+  "p1_deck": "test",
+  "p2_deck": "deano",
+  "p2_name": "test 1",
+  "first": "p1",
+  "turn": 2,
+  "turn_text": {},
+  "notes": [],
+  "events": [
+   {
+    "t": 0.0,
+    "turn": 1,
+    "kind": "adjust",
+    "action": "manual",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 320.0,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 323.5,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 5
+    }
+   },
+   {
+    "t": 326.7,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 4
+    }
+   },
+   {
+    "t": 330.7,
+    "turn": 2,
+    "kind": "turn",
+    "number": 2,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 4
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-15T16:45:39",
+  "duration": 384.4,
+  "result": "win",
+  "end_life": {
+   "p1": 7,
+   "p2": 4
+  },
+  "final_turn": 2
  }
 ]
