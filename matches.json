@@ -345,5 +345,71 @@
    "p2": 4
   },
   "final_turn": 7
+ },
+ {
+  "id": "20261215-132132",
+  "started": "2026-12-15T13:21:32",
+  "p1_deck": "Todo",
+  "p2_deck": "Toguro",
+  "p2_name": "test 1",
+  "first": "p1",
+  "turn": 1,
+  "turn_text": {},
+  "notes": [],
+  "events": [
+   {
+    "t": 0.0,
+    "turn": 1,
+    "kind": "adjust",
+    "action": "manual",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 3.0,
+    "turn": 1,
+    "kind": "adjust",
+    "action": "reset-all",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 39.8,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    },
+    "false_trigger": true
+   },
+   {
+    "t": 65.4,
+    "turn": 1,
+    "kind": "ap_unused",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-15T13:22:48",
+  "duration": 75.6,
+  "result": "draw",
+  "end_life": {
+   "p1": 7,
+   "p2": 6
+  },
+  "final_turn": 1
  }
 ]
