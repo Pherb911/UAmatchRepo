@@ -627,5 +627,333 @@
    "p2": 3
   },
   "final_turn": 4
+ },
+ {
+  "id": "20261215-153238",
+  "started": "2026-12-15T15:32:38",
+  "p1_deck": "Kaiju No. 8",
+  "p2_deck": "Toguro",
+  "p2_name": "Jace",
+  "first": "p2",
+  "turn": 13,
+  "turn_text": {
+   "11": "completely forgot to program get triggers, this was not a not trigger on the turn before in JAce's life\n"
+  },
+  "notes": [
+   {
+    "t": 2456.6,
+    "turn": 11,
+    "text": "Get Trigger needs added to the stats"
+   }
+  ],
+  "events": [
+   {
+    "t": 45.2,
+    "turn": 2,
+    "kind": "turn",
+    "number": 2,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 65.8,
+    "turn": 3,
+    "kind": "turn",
+    "number": 3,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 76.5,
+    "turn": 4,
+    "kind": "turn",
+    "number": 4,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 86.1,
+    "turn": 4,
+    "kind": "ap_unused",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 88.0,
+    "turn": 4,
+    "kind": "ap_unused",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 99.5,
+    "turn": 5,
+    "kind": "turn",
+    "number": 5,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 230.8,
+    "turn": 5,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 7
+    },
+    "false_trigger": true
+   },
+   {
+    "t": 248.4,
+    "turn": 6,
+    "kind": "turn",
+    "number": 6,
+    "player": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 7
+    }
+   },
+   {
+    "t": 345.6,
+    "turn": 6,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 373.0,
+    "turn": 7,
+    "kind": "turn",
+    "number": 7,
+    "player": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 546.1,
+    "turn": 7,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 6
+    },
+    "false_trigger": false
+   },
+   {
+    "t": 573.4,
+    "turn": 7,
+    "kind": "trigger",
+    "name": "draw",
+    "target": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 6
+    }
+   },
+   {
+    "t": 586.7,
+    "turn": 8,
+    "kind": "turn",
+    "number": 8,
+    "player": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 6
+    }
+   },
+   {
+    "t": 2172.9,
+    "turn": 9,
+    "kind": "turn",
+    "number": 9,
+    "player": "p2",
+    "life": {
+     "p1": 4,
+     "p2": 6
+    }
+   },
+   {
+    "t": 2184.3,
+    "turn": 10,
+    "kind": "turn",
+    "number": 10,
+    "player": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 6
+    }
+   },
+   {
+    "t": 2278.5,
+    "turn": 10,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p2",
+    "life": {
+     "p1": 4,
+     "p2": 5
+    }
+   },
+   {
+    "t": 2390.2,
+    "turn": 10,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 4,
+     "p2": 4
+    }
+   },
+   {
+    "t": 2414.8,
+    "turn": 11,
+    "kind": "turn",
+    "number": 11,
+    "player": "p2",
+    "life": {
+     "p1": 4,
+     "p2": 4
+    }
+   },
+   {
+    "t": 2527.0,
+    "turn": 11,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 3,
+     "p2": 4
+    }
+   },
+   {
+    "t": 2529.7,
+    "turn": 11,
+    "kind": "trigger",
+    "name": "draw",
+    "target": "p1",
+    "life": {
+     "p1": 2,
+     "p2": 4
+    }
+   },
+   {
+    "t": 2534.5,
+    "turn": 11,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p1",
+    "life": {
+     "p1": 1,
+     "p2": 4
+    }
+   },
+   {
+    "t": 2542.9,
+    "turn": 12,
+    "kind": "turn",
+    "number": 12,
+    "player": "p1",
+    "life": {
+     "p1": 1,
+     "p2": 4
+    }
+   },
+   {
+    "t": 2647.0,
+    "turn": 12,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p2",
+    "life": {
+     "p1": 1,
+     "p2": 3
+    }
+   },
+   {
+    "t": 2654.7,
+    "turn": 12,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 1,
+     "p2": 2
+    }
+   },
+   {
+    "t": 2705.7,
+    "turn": 12,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 1,
+     "p2": 1
+    }
+   },
+   {
+    "t": 2708.5,
+    "turn": 13,
+    "kind": "turn",
+    "number": 13,
+    "player": "p2",
+    "life": {
+     "p1": 1,
+     "p2": 1
+    }
+   },
+   {
+    "t": 2708.8,
+    "turn": 13,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 0,
+     "p2": 1
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-15T16:17:57",
+  "duration": 2719.5,
+  "result": "loss",
+  "end_life": {
+   "p1": 0,
+   "p2": 1
+  },
+  "final_turn": 13
  }
 ]
