@@ -1,1 +1,181 @@
-[]
+[
+ {
+  "id": "20261215-125052",
+  "started": "2026-12-15T12:50:52",
+  "p1_deck": "test",
+  "p2_deck": "deano",
+  "p2_name": "test 1",
+  "first": "p1",
+  "turn": 3,
+  "turn_text": {},
+  "notes": [],
+  "events": [
+   {
+    "t": 204.4,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 205.6,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 5
+    }
+   },
+   {
+    "t": 209.2,
+    "turn": 2,
+    "kind": "turn",
+    "number": 2,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 5
+    }
+   },
+   {
+    "t": 210.0,
+    "turn": 2,
+    "kind": "trigger",
+    "name": "final",
+    "target": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 5
+    }
+   },
+   {
+    "t": 211.4,
+    "turn": 2,
+    "kind": "trigger",
+    "name": "final",
+    "target": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 5
+    }
+   },
+   {
+    "t": 218.6,
+    "turn": 2,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 5
+    }
+   },
+   {
+    "t": 231.1,
+    "turn": 2,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p1",
+    "life": {
+     "p1": 3,
+     "p2": 5
+    }
+   },
+   {
+    "t": 233.1,
+    "turn": 2,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p1",
+    "life": {
+     "p1": 2,
+     "p2": 5
+    }
+   },
+   {
+    "t": 235.4,
+    "turn": 3,
+    "kind": "turn",
+    "number": 3,
+    "player": "p1",
+    "life": {
+     "p1": 2,
+     "p2": 5
+    }
+   },
+   {
+    "t": 236.0,
+    "turn": 3,
+    "kind": "trigger",
+    "name": "final",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 4
+    }
+   },
+   {
+    "t": 238.5,
+    "turn": 3,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 3
+    }
+   },
+   {
+    "t": 313.7,
+    "turn": 3,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 2
+    }
+   },
+   {
+    "t": 315.8,
+    "turn": 3,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 1
+    }
+   },
+   {
+    "t": 318.3,
+    "turn": 3,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 0
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-15T12:56:23",
+  "duration": 330.8,
+  "result": "win",
+  "end_life": {
+   "p1": 2,
+   "p2": 0
+  },
+  "final_turn": 3
+ }
+]
