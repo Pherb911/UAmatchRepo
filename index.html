@@ -447,8 +447,10 @@
     try { st = await api("/api/share"); } catch (e) { return ""; }
     if (!st || !st.configured) {
       return `<div class="card" style="margin-top:18px"><h3>Share with a friend</h3>
-        <p style="margin:0" class="empty">Not set up yet. Copy <b>share-config.example.json</b> to <b>share-config.json</b>
-        and fill it in to publish your match history online.</p></div>`;
+        <p style="margin:0 0 8px" class="empty">Not set up yet. Copy <b>share-config.example.json</b> to <b>share-config.json</b>
+        and fill it in to publish your match history online.</p>
+        ${st.problem ? `<p class="warn" style="margin:0 0 8px">${esc(st.problem)}</p>` : ""}
+        <p style="margin:0;color:var(--muted);font-size:13px">This server is running from: ${esc(st.folder || "")}</p></div>`;
     }
     const when = st.last_ok ? new Date(st.last_ok).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "not yet";
     return `<div class="card" style="margin-top:18px"><h3>Share with a friend</h3>
