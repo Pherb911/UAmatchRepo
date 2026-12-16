@@ -1034,5 +1034,62 @@
    "p2": 4
   },
   "final_turn": 2
+ },
+ {
+  "id": "20261215-190433",
+  "started": "2026-12-15T19:04:33",
+  "p1_deck": "Todo",
+  "p2_deck": "Toguro",
+  "p2_name": "jace",
+  "first": "p1",
+  "turn": 1,
+  "turn_text": {},
+  "notes": [],
+  "events": [
+   {
+    "t": 0.0,
+    "turn": 1,
+    "kind": "adjust",
+    "action": "manual",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 14.2,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 26.9,
+    "turn": 1,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 5
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-15T19:05:08",
+  "duration": 34.7,
+  "result": "win",
+  "end_life": {
+   "p1": 7,
+   "p2": 5
+  },
+  "final_turn": 1
  }
 ]
