@@ -1091,5 +1091,455 @@
    "p2": 5
   },
   "final_turn": 1
+ },
+ {
+  "id": "20261215-215329",
+  "started": "2026-12-15T21:53:29",
+  "p1_deck": "Cpt. Mina Ashiro",
+  "p2_deck": "Blue HxH",
+  "p2_name": "Jace",
+  "first": "p2",
+  "turn": 12,
+  "turn_text": {
+   "6": "this was a get trigger, i am having issues with my button atm.\n"
+  },
+  "notes": [],
+  "events": [
+   {
+    "t": 492.7,
+    "turn": 2,
+    "kind": "turn",
+    "number": 2,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 536.6,
+    "turn": 3,
+    "kind": "turn",
+    "number": 3,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 592.0,
+    "turn": 4,
+    "kind": "turn",
+    "number": 4,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 748.5,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    },
+    "false_trigger": true
+   },
+   {
+    "t": 751.1,
+    "turn": 4,
+    "kind": "adjust",
+    "action": "p2-heal",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 858.5,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 861.7,
+    "turn": 4,
+    "kind": "adjust",
+    "action": "p2-heal",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 1005.3,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1019.8,
+    "turn": 5,
+    "kind": "turn",
+    "number": 5,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1222.5,
+    "turn": 5,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1237.0,
+    "turn": 5,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1304.3,
+    "turn": 5,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1324.1,
+    "turn": 5,
+    "kind": "adjust",
+    "action": "p1-heal",
+    "life": {
+     "p1": 5,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1324.6,
+    "turn": 5,
+    "kind": "adjust",
+    "action": "p1-heal",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1325.8,
+    "turn": 5,
+    "kind": "adjust",
+    "action": "p1-heal",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1342.7,
+    "turn": 5,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1597.7,
+    "turn": 5,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1612.3,
+    "turn": 5,
+    "kind": "adjust",
+    "action": "p1-heal",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1614.0,
+    "turn": 6,
+    "kind": "turn",
+    "number": 6,
+    "player": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 1616.5,
+    "turn": 6,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 5
+    }
+   },
+   {
+    "t": 1647.9,
+    "turn": 6,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 4
+    }
+   },
+   {
+    "t": 1663.7,
+    "turn": 7,
+    "kind": "turn",
+    "number": 7,
+    "player": "p2",
+    "life": {
+     "p1": 6,
+     "p2": 4
+    }
+   },
+   {
+    "t": 1896.0,
+    "turn": 7,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 4
+    }
+   },
+   {
+    "t": 1922.7,
+    "turn": 8,
+    "kind": "turn",
+    "number": 8,
+    "player": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 4
+    }
+   },
+   {
+    "t": 1935.6,
+    "turn": 8,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 5,
+     "p2": 3
+    }
+   },
+   {
+    "t": 1937.8,
+    "turn": 8,
+    "kind": "adjust",
+    "action": "p2-heal",
+    "life": {
+     "p1": 5,
+     "p2": 4
+    }
+   },
+   {
+    "t": 1938.3,
+    "turn": 9,
+    "kind": "turn",
+    "number": 9,
+    "player": "p2",
+    "life": {
+     "p1": 5,
+     "p2": 4
+    }
+   },
+   {
+    "t": 1941.0,
+    "turn": 9,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 4
+    }
+   },
+   {
+    "t": 1943.5,
+    "turn": 10,
+    "kind": "turn",
+    "number": 10,
+    "player": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 4
+    }
+   },
+   {
+    "t": 2019.0,
+    "turn": 10,
+    "kind": "trigger",
+    "name": "final",
+    "target": "p2",
+    "life": {
+     "p1": 4,
+     "p2": 3
+    },
+    "false_trigger": true
+   },
+   {
+    "t": 2176.8,
+    "turn": 11,
+    "kind": "turn",
+    "number": 11,
+    "player": "p2",
+    "life": {
+     "p1": 4,
+     "p2": 3
+    }
+   },
+   {
+    "t": 2204.3,
+    "turn": 11,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 3,
+     "p2": 3
+    }
+   },
+   {
+    "t": 2231.7,
+    "turn": 11,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 2,
+     "p2": 3
+    }
+   },
+   {
+    "t": 2401.2,
+    "turn": 11,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p1",
+    "life": {
+     "p1": 1,
+     "p2": 3
+    }
+   },
+   {
+    "t": 2403.5,
+    "turn": 11,
+    "kind": "adjust",
+    "action": "p1-heal",
+    "life": {
+     "p1": 2,
+     "p2": 3
+    }
+   },
+   {
+    "t": 2404.0,
+    "turn": 12,
+    "kind": "turn",
+    "number": 12,
+    "player": "p1",
+    "life": {
+     "p1": 2,
+     "p2": 3
+    }
+   },
+   {
+    "t": 2406.6,
+    "turn": 12,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 2
+    }
+   },
+   {
+    "t": 2452.2,
+    "turn": 12,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 1
+    }
+   },
+   {
+    "t": 2795.4,
+    "turn": 12,
+    "kind": "trigger",
+    "name": "none",
+    "target": "p2",
+    "life": {
+     "p1": 2,
+     "p2": 0
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-15T22:40:10",
+  "duration": 2801.0,
+  "result": "win",
+  "end_life": {
+   "p1": 2,
+   "p2": 0
+  },
+  "final_turn": 12
  }
 ]
