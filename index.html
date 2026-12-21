@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-build" content="8">
+<meta name="app-build" content="11">
 <title>Match tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -195,7 +195,7 @@
   function eventText(ev) {
     if (ev.kind === "trigger") {
       if (ev.name === "none") return `${who(ev.target)} hit, <b>no trigger</b>`;
-      return `<b>${esc(TRIGGER_LABEL[ev.name] || ev.name)}</b> trigger, ${who(ev.target)} hit${ev.false_trigger ? ` <span class="warn">· ${esc(falseLabel(ev.name))}</span>` : ""}${ev.card ? ` <span class="t">· ${esc(ev.card)}</span>` : ""}`;
+      return `<b>${esc(TRIGGER_LABEL[ev.name] || ev.name)}</b> trigger, ${who(ev.target)} hit${ev.false_trigger ? ` <span class="warn">· ${esc(falseLabel(ev.name))}</span>` : ""}${ev.card ? ` <span class="t">· ${esc(ev.card)}${ev.cardno ? " " + esc(ev.cardno.split("/").pop()) : ""}</span>` : ""}${ev.read_by === "ai" ? ' <span class="pill vod" title="Read by AI from the video">AI</span>' : ""}`;
     }
     if (ev.kind === "turn") return `Turn ${ev.number} begins${ev.player ? ", " + who(ev.player) + "'s turn" : ""}`;
     if (ev.kind === "ap_unused") return `<span class="warn">Unused action point</span>`;
