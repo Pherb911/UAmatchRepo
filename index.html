@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="app-build" content="8">
 <title>Match tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +34,12 @@
   nav { display: flex; gap: 6px; }
   nav a { padding: 8px 16px; border-radius: 8px; color: var(--muted); font-weight: 600; }
   nav a.active { background: var(--ink-3); color: var(--washi); text-decoration: none; }
+  #badge { margin-left: 16px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  #badge.bad { color: var(--bad); font-weight: 700; }
+  .chips { display: flex; gap: 8px; margin-bottom: 14px; }
+  .chips button.on { background: var(--gold); color: #1b1300; border-color: transparent; }
+  .pill.src { background: var(--ink-3); color: var(--muted); }
+  .pill.vod { background: #2f2a55; color: #c7b8ff; }
   #clock { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   main { max-width: 1200px; margin: 0 auto; padding: 24px 28px 60px; }
@@ -130,8 +137,10 @@
   <nav>
     <a href="#/live" id="nav-live">Live match</a>
     <a href="#/history" id="nav-history">History</a>
+    <a href="/vods" id="nav-vods">VODs</a>
   </nav>
   <div id="clock"></div>
+  <div id="badge" title="Click for details"></div>
 </header>
 <main id="app"></main>
 
@@ -186,7 +195,7 @@
   function eventText(ev) {
     if (ev.kind === "trigger") {
       if (ev.name === "none") return `${who(ev.target)} hit, <b>no trigger</b>`;
-      return `<b>${esc(TRIGGER_LABEL[ev.name] || ev.name)}</b> trigger, ${who(ev.target)} hit${ev.false_trigger ? ` <span class="warn">· ${esc(falseLabel(ev.name))}</span>` : ""}`;
+      return `<b>${esc(TRIGGER_LABEL[ev.name] || ev.name)}</b> trigger, ${who(ev.target)} hit${ev.false_trigger ? ` <span class="warn">· ${esc(falseLabel(ev.name))}</span>` : ""}${ev.card ? ` <span class="t">· ${esc(ev.card)}</span>` : ""}`;
     }
     if (ev.kind === "turn") return `Turn ${ev.number} begins${ev.player ? ", " + who(ev.player) + "'s turn" : ""}`;
     if (ev.kind === "ap_unused") return `<span class="warn">Unused action point</span>`;
@@ -213,6 +222,7 @@
     if (SHARED && h.startsWith("#/live")) h = "#/history";
     document.getElementById("nav-live").classList.toggle("active", h.startsWith("#/live"));
     document.getElementById("nav-history").classList.toggle("active", h.startsWith("#/history") || h.startsWith("#/match"));
+    if (h.startsWith("#/system") && !SHARED) return viewSystem();
     if (h.startsWith("#/history")) return viewHistory();
     if (h.startsWith("#/match/")) return viewSummary(decodeURIComponent(h.slice(8)));
     return viewLive();
@@ -460,6 +470,7 @@
   // ============================================================
   //  HISTORY + RECORD
   // ============================================================
+  let histFilter = "all";
   async function shareCard() {
     if (SHARED) return "";
     let st;
@@ -485,7 +496,10 @@
   async function viewHistory() {
     clock.textContent = "";
     NAME.p2 = "Opponent";
-    const all = await api("/api/matches");
+    const everything = await api("/api/matches");
+    const srcOf = m => m.source || "live";
+    const nVod = everything.filter(m => srcOf(m) === "vod").length;
+    const all = histFilter === "all" ? everything : everything.filter(m => srcOf(m) === histFilter);
     const done = all.filter(m => m.result !== "unfinished");
     const w = done.filter(m => m.result === "win").length;
     const l = done.filter(m => m.result === "loss").length;
@@ -516,7 +530,10 @@
       o[m.result === "win" ? "w" : m.result === "loss" ? "l" : "d"]++;
     });
 
-    app.innerHTML = `
+    const chips = nVod ? `<div class="chips">
+        ${[["all", "All matches (" + everything.length + ")"], ["live", "Live (" + (everything.length - nVod) + ")"], ["vod", "From VODs (" + nVod + ")"]]
+          .map(([k, l]) => `<button class="small ${histFilter === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>` : "";
+    app.innerHTML = `${chips}
       <div class="stats">
         <div class="stat"><div class="v">${all.length}</div><div class="k">Matches logged</div></div>
         <div class="stat"><div class="v">${w}-${l}${d ? "-" + d : ""}</div><div class="k">Record (W-L${d ? "-D" : ""})</div></div>
@@ -545,13 +562,14 @@
         </tbody></table></div>` : ""}
       <div class="card" style="margin-top:18px">
         <h3>All matches</h3>
-        ${all.length ? `<table><thead><tr><th>Date</th><th>Your deck</th><th>Opponent</th><th>Opponent's deck</th><th>Result</th><th class="num">Turns</th><th class="num">Unused AP</th><th class="num">False triggers</th><th class="num">Length</th></tr></thead><tbody>
+        ${all.length ? `<table><thead><tr><th>Date</th><th>Source</th><th>Your deck</th><th>Opponent</th><th>Opponent's deck</th><th>Result</th><th class="num">Turns</th><th class="num">Unused AP</th><th class="num">False triggers</th><th class="num">Length</th></tr></thead><tbody>
           ${[...all].reverse().map(m => `<tr class="click" data-id="${esc(m.id)}">
-            <td>${esc(dateStr(m.started))}</td><td>${esc(m.p1_deck)}</td><td>${esc(m.p2_name || "–")}</td><td>${esc(m.p2_deck)}</td>
+            <td>${esc(dateStr(m.started))}</td><td><span class="pill ${srcOf(m) === "vod" ? "vod" : "src"}">${srcOf(m) === "vod" ? "VOD" : "Live"}</span></td><td>${esc(m.p1_deck)}</td><td>${esc(m.p2_name || "–")}</td><td>${esc(m.p2_deck)}</td>
             <td><span class="pill ${m.result}">${esc(m.result === "win" ? "Win" : m.result === "loss" ? "Loss" : m.result === "draw" ? "Draw" : "No result")}</span></td>
             <td class="num">${m.final_turn || "–"}</td><td class="num">${m.events.filter(e => e.kind === "ap_unused").length}</td><td class="num">${falseCount(m)}</td><td class="num">${fmt(m.duration || 0)}</td></tr>`).join("")}
         </tbody></table>` : `<p class="empty">No matches yet.${SHARED ? "" : " Start one on the Live match tab."}</p>`}
       </div>${await shareCard()}`;
+    app.querySelectorAll(".chips button").forEach(b => b.onclick = () => { histFilter = b.dataset.f; viewHistory(); });
     const pub = document.getElementById("pubnow");
     if (pub) pub.onclick = async () => { pub.disabled = true; pub.textContent = "Uploading..."; await fetch("/publish"); setTimeout(viewHistory, 3000); };
     app.querySelectorAll("tr.click").forEach(tr =>
@@ -669,7 +687,7 @@
       </div>
       <h2>${esc(NAME.p1)} <span style="color:var(--muted)">vs</span> ${esc(NAME.p2)}
         <span class="pill ${m.result}" style="vertical-align:middle;margin-left:8px">${resText}</span></h2>
-      <p style="margin:-6px 0 16px;color:var(--muted)">${esc(m.p1_deck)} vs ${esc(m.p2_deck)}</p>
+      <p style="margin:-6px 0 16px;color:var(--muted)">${esc(m.p1_deck)} vs ${esc(m.p2_deck)}${(m.source || "live") === "vod" ? ` &middot; <span class="pill vod">VOD</span> ${SHARED || !m.video ? "" : `<a href="/vods#/review/${encodeURIComponent(m.video)}" title="Open this video in the VODs tab">${esc(m.video)}</a>`}` : ""}</p>
       <div class="stats">
         <div class="stat"><div class="v">${m.final_turn || 1}</div><div class="k">Turns</div></div>
         <div class="stat"><div class="v">${fmt(m.duration || 0)}</div><div class="k">Match length</div></div>
@@ -714,8 +732,52 @@
     };
   }
 
+  // ============================================================
+  //  SYSTEM: are all the files and pages the same version?
+  // ============================================================
+  async function viewSystem() {
+    clock.textContent = "";
+    const v = await api("/api/version");
+    const stat = s => s === "OK" ? '<span class="ok" style="color:var(--good);font-weight:700">OK</span>' : `<span class="warn">${esc(s)}</span>`;
+    app.innerHTML = `
+      <div class="card" style="margin-bottom:18px">
+        <h2>${v.ok ? "Everything matches" : "Version problem found"}</h2>
+        <p style="margin:0 0 6px">The server is <b>build ${v.build}</b> (${esc(v.label)}).</p>
+        ${v.ok ? '<p class="muted" style="margin:0">All program files match, and every connected page is the same build.</p>'
+               : `<ul style="margin:6px 0 0">${v.problems.map(p => `<li class="warn">${esc(p)}</li>`).join("")}${v.connected.filter(c => !c.ok).map(c => `<li class="warn">The "${esc(c.page)}" page is build ${esc(c.build || "unknown (old)")}. Refresh it: in OBS, right-click the source, Properties, "Refresh cache of current page".</li>`).join("")}</ul>
+                <p class="muted" style="margin:10px 0 0">To fix a file problem: close the server, replace the <b>whole</b> program folder with the latest zip, and start it again. Your matches and VODs are stored separately and are not affected.</p>`}
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Program files</h3>
+          <table><thead><tr><th>File</th><th>Build</th><th>Status</th></tr></thead><tbody>
+          ${v.files.map(f => `<tr><td>${esc(f.name)}</td><td>${f.build == null ? "–" : f.build}</td><td>${stat(f.status)}</td></tr>`).join("")}</tbody></table>
+        </div>
+        <div class="card"><h3>Pages connected right now</h3>
+          ${v.connected.length ? `<table><thead><tr><th>Page</th><th>Build</th><th>Status</th></tr></thead><tbody>
+            ${v.connected.map(c => `<tr><td>${esc(c.page)}</td><td>${esc(c.build || "unknown")}</td><td>${c.ok ? stat("OK") : '<span class="warn">OUT OF DATE</span>'}</td></tr>`).join("")}</tbody></table>`
+            : '<p class="empty">No overlay pages are connected. (OBS sources show here while they are open.)</p>'}
+          <h3 style="margin-top:16px">Where things are</h3>
+          <table><tbody>
+            <tr><td>Program folder</td><td style="word-break:break-all">${esc(v.folder)}</td></tr>
+            <tr><td>Your data</td><td style="word-break:break-all">${esc(v.data_folder)}</td></tr>
+            <tr><td>VOD videos</td><td style="word-break:break-all">${esc(v.vods_folder)}</td></tr></tbody></table>
+        </div>
+      </div>`;
+  }
+
+  if (!SHARED) {
+    fetch("/api/hello?page=tracker&build=" + document.querySelector('meta[name="app-build"]').content)
+      .then(() => fetch("/api/version")).then(r => r.json()).then(v => {
+        const b = document.getElementById("badge");
+        if (v.ok) b.textContent = "Build " + v.build + " \u2713"; else { b.textContent = "Version problem (click)"; b.classList.add("bad"); }
+        b.onclick = () => { location.hash = "#/system"; };
+      }).catch(() => {});
+  }
+
   if (SHARED) {
     document.getElementById("nav-live").style.display = "none";
+    document.getElementById("nav-vods").style.display = "none";
+    document.getElementById("badge").style.display = "none";
     document.querySelector("header h1").textContent = NAME.p1 + "'s matches";
     document.title = NAME.p1 + "'s matches";
   }
