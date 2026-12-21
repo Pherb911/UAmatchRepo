@@ -2094,5 +2094,162 @@
    "p2": 5
   },
   "final_turn": 10
+ },
+ {
+  "id": "20261221-124828",
+  "started": "2026-12-21T12:48:28",
+  "p1_deck": "Pherbs Test deck",
+  "p2_deck": "Testing Deck 1",
+  "p2_name": "Test 2.1",
+  "first": "p1",
+  "turn": 4,
+  "turn_text": {},
+  "notes": [],
+  "events": [
+   {
+    "t": 19.5,
+    "turn": 2,
+    "kind": "turn",
+    "number": 2,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 22.9,
+    "turn": 3,
+    "kind": "turn",
+    "number": 3,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 31.9,
+    "turn": 3,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 35.9,
+    "turn": 4,
+    "kind": "turn",
+    "number": 4,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 6
+    }
+   },
+   {
+    "t": 36.6,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "get",
+    "target": "p1",
+    "life": {
+     "p1": 6,
+     "p2": 6
+    }
+   },
+   {
+    "t": 41.2,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "get",
+    "target": "p1",
+    "life": {
+     "p1": 5,
+     "p2": 6
+    }
+   },
+   {
+    "t": 46.6,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p1",
+    "life": {
+     "p1": 4,
+     "p2": 6
+    }
+   },
+   {
+    "t": 49.4,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "special",
+    "target": "p1",
+    "life": {
+     "p1": 3,
+     "p2": 6
+    }
+   },
+   {
+    "t": 51.1,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "final",
+    "target": "p1",
+    "life": {
+     "p1": 2,
+     "p2": 6
+    }
+   },
+   {
+    "t": 59.6,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "color",
+    "target": "p1",
+    "life": {
+     "p1": 1,
+     "p2": 6
+    }
+   },
+   {
+    "t": 71.3,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "final",
+    "target": "p1",
+    "life": {
+     "p1": 1,
+     "p2": 6
+    }
+   },
+   {
+    "t": 75.4,
+    "turn": 4,
+    "kind": "trigger",
+    "name": "active",
+    "target": "p1",
+    "life": {
+     "p1": 0,
+     "p2": 6
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-21T12:49:50",
+  "duration": 82.0,
+  "result": "loss",
+  "end_life": {
+   "p1": 0,
+   "p2": 6
+  },
+  "final_turn": 4
  }
 ]
