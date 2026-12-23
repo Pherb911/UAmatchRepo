@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-build" content="14">
+<meta name="app-build" content="15">
 <title>Match tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -263,9 +263,14 @@
           <div><label class="check" style="margin-top:22px"><input type="checkbox" id="rl" checked>
             Reset both life totals to full</label></div>
         </div>
+<div class="row" style="margin-bottom:14px">
+          <div><label for="sv1">Your sleeves</label><select id="sv1"></select></div>
+          <div><label for="sv2">Opponent's sleeves</label><select id="sv2"></select></div>
+        </div>
         <button class="primary" id="go">Start match</button>
         <p class="empty" style="margin-bottom:0">Trigger button presses, life corrections and turn changes are logged automatically once a match is running.</p>
       </div>`;
+    initSleeves();
     document.getElementById("pn").addEventListener("input", e => {
       document.querySelector("#first option[value=p2]").textContent = e.target.value.trim() || "Opponent";
     });
@@ -280,6 +285,18 @@
     };
   }
 
+  // Sleeve colours for the life cards on stream (the /rail overlay). Saved by the server, so they stay between sessions.
+  const SLEEVE_HEX = { black: "#4a4c58", white: "#e8e8ee", red: "#d8404c", blue: "#4a7fe0", green: "#3aa86a", teal: "#2cc0c0", purple: "#9068e0", yellow: "#e8c83a", orange: "#f08a3a", pink: "#e873b0", gray: "#9a9eaa" };
+  async function initSleeves() {
+    const a = document.getElementById("sv1"), b = document.getElementById("sv2"); if (!a || !b) return;
+    let info; try { info = await (await fetch("/api/sleeves")).json(); } catch (e) { return; }
+    [[a, "p1"], [b, "p2"]].forEach(([sel, who]) => {
+      sel.innerHTML = info.colors.map(c => `<option value="${c}" style="color:${SLEEVE_HEX[c] || "#ccc"}">\u25CF ${c}</option>`).join("");
+      sel.value = info.sleeves[who];
+      sel.onchange = () => fetch("/sleeve/" + who + "/" + sel.value).catch(() => {});
+    });
+  }
+
   function buildLive(s0) {
     app.innerHTML = `
       <div class="grid">
@@ -292,6 +309,10 @@
             </div>
             <div style="margin-top:12px"><label for="on">Opponent's name</label>
               <input type="text" id="on" autocomplete="off" placeholder="Opponent"></div>
+            <div class="row" style="margin-top:12px">
+              <div><label for="sv1">Your sleeves</label><select id="sv1"></select></div>
+              <div><label for="sv2">Opponent's sleeves</label><select id="sv2"></select></div>
+            </div>
             <div style="margin-top:12px;color:var(--muted);font-size:14px">
               Triggers hit the player whose turn it isn't. Use the turn toggle button (or Next turn below) to pass the turn.</div>
           </div>
@@ -372,6 +393,7 @@
     }
     $("tn").onclick = () => changeTurn("next");
     $("tp").onclick = () => changeTurn("prev");
+    initSleeves();
     let nameTimer = null;
     $("on").addEventListener("input", () => {
       $("nm2").textContent = $("on").value.trim() || "Opponent";
