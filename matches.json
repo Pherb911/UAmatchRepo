@@ -933,5 +933,145 @@
    "p2": 0
   },
   "final_turn": 12
+ },
+ {
+  "id": "20261229-140103",
+  "started": "2026-12-29T14:01:03",
+  "p1_deck": "Green Deku",
+  "p2_deck": "Red Hawks",
+  "p2_name": "Jace",
+  "first": "p2",
+  "turn": 11,
+  "turn_text": {
+   "7": "took 2 hits this turn, active trigger then a nothing trigger",
+   "8": "two hits taken, two draws",
+   "9": "raid, active, active",
+   "10": "nothing, active, nothing three hits i think, maybe four and another no trigger\n"
+  },
+  "notes": [],
+  "events": [
+   {
+    "t": 184.5,
+    "turn": 2,
+    "kind": "turn",
+    "number": 2,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 185.0,
+    "turn": 3,
+    "kind": "turn",
+    "number": 3,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 261.3,
+    "turn": 4,
+    "kind": "turn",
+    "number": 4,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 351.5,
+    "turn": 5,
+    "kind": "turn",
+    "number": 5,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 351.6,
+    "turn": 6,
+    "kind": "turn",
+    "number": 6,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 423.3,
+    "turn": 7,
+    "kind": "turn",
+    "number": 7,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 879.3,
+    "turn": 8,
+    "kind": "turn",
+    "number": 8,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 900.9,
+    "turn": 9,
+    "kind": "turn",
+    "number": 9,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 1363.0,
+    "turn": 10,
+    "kind": "turn",
+    "number": 10,
+    "player": "p1",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   },
+   {
+    "t": 1688.5,
+    "turn": 11,
+    "kind": "turn",
+    "number": 11,
+    "player": "p2",
+    "life": {
+     "p1": 7,
+     "p2": 7
+    }
+   }
+  ],
+  "start_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "ended": "2026-12-29T14:33:46",
+  "duration": 1963.5,
+  "result": "loss",
+  "end_life": {
+   "p1": 7,
+   "p2": 7
+  },
+  "final_turn": 11
  }
 ]
