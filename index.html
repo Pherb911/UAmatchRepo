@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-build" content="25">
+<meta name="app-build" content="26">
 <title>Match tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,6 +129,25 @@
   .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   .toolbar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; }
   .toolbar .grow { flex: 1; }
+  .hit-panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
+  .hit-panel button { font-size: 15px; font-weight: 800; padding: 14px 6px; border-radius: 10px; border: none; cursor: pointer; color: #fff; letter-spacing: .04em; text-transform: uppercase; transition: filter .15s, transform .1s; }
+  .hit-panel button:active { transform: scale(.93); }
+  .hit-panel button:hover { filter: brightness(1.18); }
+  .hit-panel .h-draw   { background: #38b2f0; }
+  .hit-panel .h-active { background: #e6a832; }
+  .hit-panel .h-special{ background: #e8407a; }
+  .hit-panel .h-color  { background: #9e5be8; }
+  .hit-panel .h-get    { background: #4ab87a; }
+  .hit-panel .h-raid   { background: #e06040; }
+  .hit-panel .h-final  { background: #d94040; }
+  .hit-panel .h-none   { background: #55596e; }
+  .hit-panel .h-false  { background: #2a2d3e; border: 2px solid #55596e; }
+  .hit-flash { animation: hitFlash .35s ease-out; }
+  @keyframes hitFlash { 0%{opacity:1;transform:scale(1)} 40%{opacity:.5;transform:scale(.92)} 100%{opacity:1;transform:scale(1)} }
+  .who-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .who-row label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .who-pill { padding: 5px 14px; border-radius: 20px; border: 2px solid var(--line); background: var(--ink-2); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 13px; }
+  .who-pill.on { border-color: var(--gold); color: var(--gold); background: rgba(217,164,65,.12); }
 </style>
 </head>
 <body>
@@ -319,6 +338,30 @@
               Triggers hit the player whose turn it isn't. Use the turn toggle button (or Next turn below) to pass the turn.</div>
           </div>
 
+          <div class="card" id="hitpanel">
+            <h3>Record a hit</h3>
+            <p class="muted" style="margin:0 0 10px;font-size:13px">Tap the trigger type when you take damage. "No trigger" for a plain hit. Stream Deck buttons do the same thing.</p>
+            <div class="who-row">
+              <label>Hit lands on:</label>
+              <button class="who-pill on" id="whoMe">Me</button>
+              <button class="who-pill" id="whoOpp">Opponent</button>
+            </div>
+            <div class="hit-panel">
+              <button class="h-draw"    data-t="draw">Draw</button>
+              <button class="h-active"  data-t="active">Active</button>
+              <button class="h-special" data-t="special">Special</button>
+              <button class="h-color"   data-t="color">Color</button>
+              <button class="h-get"     data-t="get">Get</button>
+              <button class="h-raid"    data-t="raid">Raid</button>
+              <button class="h-final"   data-t="final">Final</button>
+              <button class="h-none"    data-t="none">No trigger</button>
+            </div>
+            <div style="margin-top:8px">
+              <button class="small h-false" id="falseBtn" style="width:100%">↩ Mark last trigger as "no effect"</button>
+            </div>
+            <div class="msg muted" id="hitMsg" style="margin-top:8px;min-height:18px;font-size:13px"></div>
+          </div>
+
           <div class="card">
             <h3>Turn</h3>
             <div class="turnbar">
@@ -402,6 +445,32 @@
       clearTimeout(nameTimer);
       nameTimer = setTimeout(() => api("/api/match/opponent", { name: $("on").value }), 500);
     });
+    // ---- in-browser hit buttons ----
+    let hitWho = "p2";   // "p2" = hitting me (opponent attacks, I take the hit)
+    function setWho(who) {
+      hitWho = who;
+      var wm = $("whoMe"), wo = $("whoOpp");
+      if (wm) wm.classList.toggle("on", who === "p2");
+      if (wo) wo.classList.toggle("on", who === "p1");
+    }
+    var whoMeBtn = $("whoMe"), whoOppBtn = $("whoOpp");
+    if (whoMeBtn) whoMeBtn.onclick = () => setWho("p2");
+    if (whoOppBtn) whoOppBtn.onclick = () => setWho("p1");
+    document.querySelectorAll(".hit-panel button[data-t]").forEach(function(btn) {
+      btn.onclick = async function() {
+        var t = btn.dataset.t;
+        var r = await fetch("/trigger/" + t);
+        var txt = await r.text();
+        var hm = $("hitMsg");
+        if (hm) hm.textContent = txt.startsWith("OK") ? "✓ " + t + " → " + (hitWho === "p2" ? "me" : "opponent") : txt;
+        btn.classList.add("hit-flash"); setTimeout(function(){ btn.classList.remove("hit-flash"); }, 400);
+        lastEventsN = null; refresh();
+      };
+    });
+    var fb = $("falseBtn");
+    if (fb) fb.onclick = async function() { await fetch("/trigger/false"); var hm = $("hitMsg"); if (hm) hm.textContent = "↩ Marked as no effect"; lastEventsN = null; refresh(); };
+    // ----
+
     $("apu").onclick = async () => { await api("/api/match/ap_undo", {}); lastEventsN = null; refresh(); };
     $("fu").onclick = async () => { await api("/api/match/false_undo", {}); lastEventsN = null; refresh(); };
 
