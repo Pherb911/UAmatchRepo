@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-build" content="26">
+<meta name="app-build" content="30">
 <title>Match tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -158,7 +158,8 @@
     <a href="#/history" id="nav-history">History</a>
     <a href="/vods" id="nav-vods">VODs</a>
     <a href="/live" id="nav-reveal">Live reveal</a>
-    <a href="/replay" id="nav-replay">Replay</a>
+    <a href="/review" id="nav-review">Review</a>
+    <a href="#/discord" id="nav-discord">Discord</a>
   </nav>
   <div id="clock"></div>
   <div id="badge" title="Click for details"></div>
@@ -243,7 +244,9 @@
     if (SHARED && h.startsWith("#/live")) h = "#/history";
     document.getElementById("nav-live").classList.toggle("active", h.startsWith("#/live"));
     document.getElementById("nav-history").classList.toggle("active", h.startsWith("#/history") || h.startsWith("#/match"));
+    document.getElementById("nav-discord").classList.toggle("active", h.startsWith("#/discord"));
     if (h.startsWith("#/system") && !SHARED) return viewSystem();
+    if (h.startsWith("#/discord") && !SHARED) return viewDiscord();
     if (h.startsWith("#/history")) return viewHistory();
     if (h.startsWith("#/match/")) return viewSummary(decodeURIComponent(h.slice(8)));
     return viewLive();
@@ -259,6 +262,44 @@
     buildLive(s);
   }
 
+
+  async function loadDiscordCards() {
+    const box = document.getElementById("dcards");
+    if (!box) return;
+    let p, st;
+    try { [p, st] = await Promise.all([api("/api/discord/pending"), api("/api/status")]); } catch (e) { return; }
+    const dot = st && st.bot ? '<span class="pill win">Bot connected</span>' : '<span class="pill loss">Bot offline</span>';
+    const items = (p && p.items) || [];
+    const me = (p && p.me) || "";
+    if (!items.length) {
+      box.innerHTML = `<div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center">Start a match ${dot}</h2>
+        <p class="muted" style="margin:0">No Discord match is ready for you yet. Tap <b>Looking for a match</b> in your arena channel; once both decks are in, the match shows up here.</p>
+        ${me ? "" : '<p class="warn" style="margin:8px 0 0">Tip: add your Discord user ID in the Discord tab so only your matches show here.</p>'}</div>`;
+      if (!st || !st.bot) document.getElementById("manual").open = true;
+      return;
+    }
+    const deck = pl => [pl.deck_title, (pl.deck_color || "").replace(/^./, c => c.toUpperCase()), pl.deck_name].filter(Boolean).join(" · ") || "Deck not set";
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Start a match</h2>${dot}</div>` +
+      items.map(m => {
+        const pls = m.players || [];
+        const a = pls.find(x => x.id === me) || pls[0] || {}, b = pls.find(x => x !== a) || {};
+        const first = m.first_player_id ? (m.first_player_id === a.id ? "You go first" : (b.name || "They") + " goes first") : "First player not set";
+        return `<div class="card" style="margin-bottom:10px;border:2px solid var(--accent, #7b2fbf)">
+          <p class="muted" style="margin:0 0 4px">${m.table ? "Table: " + esc(m.table) : "Discord match"}</p>
+          <h3 style="margin:0 0 8px">${esc(a.name || "You")} vs ${esc(b.name || "Opponent")}</h3>
+          <p style="margin:0">📦 ${esc(a.name || "You")}: ${esc(deck(a))}</p>
+          <p style="margin:0 0 8px">📦 ${esc(b.name || "Opponent")}: ${esc(deck(b))}</p>
+          <p class="muted" style="margin:0 0 10px">${esc(first)} · sleeves set from deck colors</p>
+          <button class="primary" data-start="${esc(m.match_id)}">Start tracking</button></div>`;
+      }).join("");
+    box.querySelectorAll("[data-start]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      const r = await api("/api/discord/start", { match_id: b.dataset.start });
+      if (r && r.error) { alert(r.error); b.disabled = false; return; }
+      viewLive();
+    });
+  }
+
   async function viewStart() {
     clearInterval(pollTimer);
     const matches = await api("/api/matches");
@@ -266,6 +307,8 @@
     const theirs = [...new Set(matches.map(m => m.p2_deck))];
     const opts = arr => arr.map(d => `<option value="${esc(d)}">`).join("");
     app.innerHTML = `
+      <div id="dcards" style="max-width:720px;margin-bottom:14px"></div>
+      <details id="manual" style="max-width:720px"><summary style="cursor:pointer;color:var(--muted);margin-bottom:10px">Start without Discord (casual or testing)</summary>
       <div class="card" style="max-width:720px">
         <h2>Start a match</h2>
         <div style="margin-bottom:14px"><label for="pn">Opponent's name</label>
@@ -290,8 +333,9 @@
         </div>
         <button class="primary" id="go">Start match</button>
         <p class="empty" style="margin-bottom:0">Trigger button presses, life corrections and turn changes are logged automatically once a match is running.</p>
-      </div>`;
+      </div></details>`;
     initSleeves();
+    loadDiscordCards();
     document.getElementById("pn").addEventListener("input", e => {
       document.querySelector("#first option[value=p2]").textContent = e.target.value.trim() || "Opponent";
     });
@@ -657,9 +701,9 @@
         <h3>All matches</h3>
         ${all.length ? `<table><thead><tr><th>Date</th><th>Source</th><th>Your deck</th><th>Opponent</th><th>Opponent's deck</th><th>Result</th><th class="num">Turns</th><th class="num">Unused AP</th><th class="num">False triggers</th><th class="num">Length</th></tr></thead><tbody>
           ${[...all].reverse().map(m => `<tr class="click" data-id="${esc(m.id)}">
-            <td>${esc(dateStr(m.started))}</td><td><span class="pill ${srcOf(m) === "vod" ? "vod" : "src"}">${srcOf(m) === "vod" ? "VOD" : "Live"}</span></td><td>${esc(m.p1_deck)}</td><td>${esc(m.p2_name || "–")}</td><td>${esc(m.p2_deck)}</td>
-            <td><span class="pill ${m.result}">${esc(m.result === "win" ? "Win" : m.result === "loss" ? "Loss" : m.result === "draw" ? "Draw" : "No result")}</span></td>
-            <td class="num">${m.final_turn || "–"}</td><td class="num">${m.events.filter(e => e.kind === "ap_unused").length}</td><td class="num">${falseCount(m)}</td><td class="num">${fmt(m.duration || 0)}</td></tr>`).join("")}
+            <td>${esc(dateStr(m.started))}</td><td><span class="pill ${srcOf(m) === "vod" ? "vod" : "src"}">${srcOf(m) === "vod" ? "VOD" : (m.discord_match && !(m.events || []).length ? "Discord" : "Live")}</span></td><td>${esc(m.p1_deck)}</td><td>${esc(m.p2_name || "–")}</td><td>${esc(m.p2_deck)}</td>
+            <td><span class="pill ${m.result}">${esc(m.result === "win" ? "Win" : m.result === "loss" ? "Loss" : m.result === "draw" ? "Draw" : "No result")}</span>${m.confirmed === false ? ` <span class="pill draw">Unconfirmed</span>${SHARED ? "" : ` <button class="small" data-confirm="${esc(m.id)}">Confirm</button>`}` : ""}</td>
+            <td class="num">${m.final_turn || "–"}</td><td class="num">${(m.events || []).filter(e => e.kind === "ap_unused").length}</td><td class="num">${falseCount(m)}</td><td class="num">${fmt(m.duration || 0)}</td></tr>`).join("")}
         </tbody></table>` : `<p class="empty">No matches yet.${SHARED ? "" : " Start one on the Live match tab."}</p>`}
       </div>${await shareCard()}`;
     app.querySelectorAll(".chips button").forEach(b => b.onclick = () => { histFilter = b.dataset.f; viewHistory(); });
@@ -667,6 +711,11 @@
     if (pub) pub.onclick = async () => { pub.disabled = true; pub.textContent = "Uploading..."; await fetch("/publish"); setTimeout(viewHistory, 3000); };
     app.querySelectorAll("tr.click").forEach(tr =>
       tr.onclick = () => location.hash = "#/match/" + encodeURIComponent(tr.dataset.id));
+    app.querySelectorAll("[data-confirm]").forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      await api("/api/matches/" + encodeURIComponent(b.dataset.confirm) + "/confirm", {});
+      viewHistory();
+    });
   }
 
   // ============================================================
@@ -828,6 +877,192 @@
   // ============================================================
   //  SYSTEM: are all the files and pages the same version?
   // ============================================================
+  // ============================================================
+  //  DISCORD SETTINGS
+  // ============================================================
+  async function viewDiscord() {
+    clock.textContent = "";
+    const [wh, bot] = await Promise.all([api("/api/discord/config"), api("/api/bot/config")]);
+
+    app.innerHTML = `
+      <!-- ── Webhook (Phase 1: auto-post match results) ── -->
+      <div class="card" style="margin-bottom:18px">
+        <h2>Discord — Match result posts</h2>
+        <p class="muted" style="margin:0 0 14px">When a match ends, the result is posted automatically to your channel webhook.</p>
+        <label style="display:block;margin-bottom:6px">Channel webhook URL
+          <input id="wh-url" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"
+            style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px"
+            value="${esc(wh.webhook_url || '')}">
+        </label>
+        <label style="display:block;margin-bottom:6px">Your name in posts
+          <input id="wh-name" type="text" placeholder="Pherb"
+            style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px"
+            value="${esc(wh.player_name || '')}">
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer">
+          <input id="wh-auto" type="checkbox" ${wh.post_on_end ? "checked" : ""}>
+          Auto-post when a match ends
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;cursor:pointer">
+          <input id="wh-unfinished" type="checkbox" ${wh.post_unfinished ? "checked" : ""}>
+          Also post unfinished / discarded matches
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="wh-save">Save webhook</button>
+          <button id="wh-test" class="secondary">Test connection</button>
+          <button id="wh-preview" class="secondary">Preview post</button>
+        </div>
+        <p id="wh-status" style="margin:10px 0 0;min-height:1.4em"></p>
+      </div>
+
+      <!-- ── Bot (Phase 2: wizard + /match command) ── -->
+      <div class="card">
+        <h2>Discord bot — Match wizard</h2>
+        <p class="muted" style="margin:0 0 6px">The bot runs the <code>/match</code> wizard so any member can log a game.</p>
+        <p class="muted" style="margin:0 0 14px">
+          ${bot.token_set
+            ? '🟢 Bot token is saved. The bot will use it when it starts.'
+            : '⚠️ No bot token saved yet. Enter it below.'}
+        </p>
+        <label style="display:block;margin-bottom:6px">Bot token
+          <input id="bot-token" type="password" autocomplete="off" placeholder="Paste token here (never shown again)"
+            style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px"
+            value="">
+          <span class="muted" style="font-size:12px">Leave blank to keep the existing token.</span>
+        </label>
+        <label style="display:block;margin-bottom:6px">Server (Guild) ID
+          <input id="bot-guild" type="text" placeholder="Right-click your server → Copy Server ID"
+            style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px"
+            value="${esc(bot.guild_id || '')}">
+        </label>
+        <label style="display:block;margin-bottom:14px">Arena channel ID
+          <input id="bot-channel" type="text" placeholder="Right-click your arena channel → Copy Channel ID"
+            style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px"
+            value="${esc(bot.channel_id || '')}">
+        </label>
+        <label style="display:block;margin-bottom:6px">Your Discord user ID
+          <input id="bot-me" type="text" placeholder="Right-click your own name > Copy User ID" style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px" value="${esc(bot.my_discord_id || '')}">
+          <span class="muted" style="font-size:12px">Lets the Start Match screen show only your matches, with you as the home player.</span>
+        </label>
+        <label style="display:block;margin-bottom:14px">Tables (one per line, in fill order; each needs a voice channel with the same name)
+          <textarea id="bot-tables" rows="6" style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px">${esc(bot.tables || '')}</textarea>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;cursor:pointer">
+          <input id="bot-enabled" type="checkbox" ${bot.enabled ? "checked" : ""}>
+          Bot enabled (must restart <code>bot.py</code> after saving)
+        </label>
+        <button id="bot-save">Save bot settings</button>
+        <p id="bot-status" style="margin:10px 0 0;min-height:1.4em"></p>
+        <details style="margin-top:14px">
+          <summary class="muted" style="cursor:pointer;font-size:13px">How to start the bot</summary>
+          <p class="muted" style="font-size:13px;margin:8px 0 0">
+            In your program folder, double-click <b>start-overlay.bat</b> — it starts both the server and the bot together.<br>
+            Or open a command prompt in the folder and run: <code>python bot.py</code><br>
+            The bot shows online in Discord once it connects.
+          </p>
+        </details>
+      </div>
+
+      <!-- ── Saved decks (every player) ── -->
+      <div class="card" style="margin-top:18px">
+        <h2>Saved decks</h2>
+        <p class="muted" style="margin:0 0 10px">Decks save themselves the first time a player uses one in Discord. Fix typos, combine duplicates, or retire old decks here. Changes update past matches too.</p>
+        <div id="deck-list"><p class="muted">Loading…</p></div>
+      </div>`;
+
+    // ── webhook handlers ──────────────────────────────────────────────────
+    function whStatus(msg, ok) {
+      const el = document.getElementById("wh-status");
+      el.textContent = msg;
+      el.style.color = ok ? "var(--good)" : "var(--warn)";
+    }
+
+    document.getElementById("wh-save").onclick = async () => {
+      const r = await api("/api/discord/config", {
+        webhook_url: document.getElementById("wh-url").value.trim(),
+        player_name: document.getElementById("wh-name").value.trim(),
+        post_on_end: document.getElementById("wh-auto").checked,
+        post_unfinished: document.getElementById("wh-unfinished").checked,
+      });
+      whStatus(r.webhook_url ? "Saved." : "Saved (no URL set yet).", true);
+    };
+
+    document.getElementById("wh-test").onclick = async () => {
+      whStatus("Testing…", true);
+      const r = await api("/api/discord/test", {});
+      whStatus(r.ok ? "✅ Test message sent! Check your channel." : "❌ " + (r.error || "Unknown error"), r.ok);
+    };
+
+    document.getElementById("wh-preview").onclick = async () => {
+      whStatus("Loading preview…", true);
+      const r = await api("/api/discord/preview", {
+        webhook_url: document.getElementById("wh-url").value.trim(),
+        player_name: document.getElementById("wh-name").value.trim(),
+      });
+      if (!r.ok) { whStatus("❌ " + (r.error || "Could not load preview"), false); return; }
+      const e = r.channel;
+      whStatus(`Preview — "${e.title}": ${(e.description || "").slice(0, 120)}`, true);
+    };
+
+    // ── bot handlers ──────────────────────────────────────────────────────
+    function botStatus(msg, ok) {
+      const el = document.getElementById("bot-status");
+      el.textContent = msg;
+      el.style.color = ok ? "var(--good)" : "var(--warn)";
+    }
+
+    document.getElementById("bot-save").onclick = async () => {
+      const payload = {
+        guild_id: document.getElementById("bot-guild").value.trim(),
+        channel_id: document.getElementById("bot-channel").value.trim(),
+        my_discord_id: document.getElementById("bot-me").value.trim(),
+        tables: document.getElementById("bot-tables").value.trim(),
+        enabled: document.getElementById("bot-enabled").checked,
+      };
+      const tok = document.getElementById("bot-token").value.trim();
+      if (tok) payload.bot_token = tok;
+      const r = await api("/api/bot/config", payload);
+      botStatus(r.token_set ? "Saved. Restart bot.py (or start-overlay.bat) to apply." : "Saved (no token set yet).", true);
+    };
+
+    // ── saved decks ───────────────────────────────────────────────────────
+    async function loadDecks() {
+      const el = document.getElementById("deck-list");
+      const r = await api("/api/players/decks");
+      const decks = ((r && r.decks) || []).filter(d => !d.merged_into);
+      if (!decks.length) { el.innerHTML = '<p class="muted">No saved decks yet. They appear after the first Discord match.</p>'; return; }
+      const owners = [...new Set(decks.map(d => d.owner_name))].sort();
+      el.innerHTML = owners.map(o => {
+        const mine = decks.filter(d => d.owner_name === o);
+        return `<h3 style="margin:12px 0 6px">${esc(o)}</h3><table><tbody>` + mine.map(d => `
+          <tr style="${d.retired ? "opacity:.55" : ""}"><td>${esc(d.title)}</td><td>${esc((d.color || "").replace(/^./, c => c.toUpperCase()))}</td><td>${esc(d.name)}</td>
+          <td style="white-space:nowrap"><button class="small" data-act="rename" data-id="${d.id}">Rename</button>
+          <button class="small" data-act="${d.retired ? "unretire" : "retire"}" data-id="${d.id}">${d.retired ? "Bring back" : "Retire"}</button>
+          ${mine.length > 1 ? `<select class="small" data-merge="${d.id}"><option value="">Merge into…</option>${mine.filter(x => x.id !== d.id).map(x => `<option value="${x.id}">${esc(x.title + " · " + x.name)}</option>`).join("")}</select>` : ""}</td></tr>`).join("") + "</tbody></table>";
+      }).join("");
+      el.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => {
+        const d = decks.find(x => x.id === b.dataset.id);
+        const body = { id: d.id, action: b.dataset.act };
+        if (b.dataset.act === "rename") {
+          const name = prompt("Deck name", d.name); if (name === null) return;
+          const title = prompt("Title (IP)", d.title); if (title === null) return;
+          Object.assign(body, { name, title });
+        }
+        const res = await api("/api/players/decks", body);
+        if (res && res.error) alert(res.error);
+        loadDecks();
+      });
+      el.querySelectorAll("[data-merge]").forEach(sel => sel.onchange = async () => {
+        if (!sel.value) return;
+        if (!confirm("Merge these two decks? Their match history combines under the deck you picked.")) { sel.value = ""; return; }
+        const res = await api("/api/players/decks", { id: sel.dataset.merge, action: "merge", into: sel.value });
+        if (res && res.error) alert(res.error);
+        loadDecks();
+      });
+    }
+    loadDecks();
+  }
+
   async function viewSystem() {
     clock.textContent = "";
     const v = await api("/api/version");
