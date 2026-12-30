@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-build" content="31">
+<meta name="app-build" content="32">
 <title>Match tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -331,6 +331,8 @@
           <div><label for="sv1">Your sleeves</label><select id="sv1"></select></div>
           <div><label for="sv2">Opponent's sleeves</label><select id="sv2"></select></div>
         </div>
+        <label class="check" style="margin-bottom:14px"><input type="checkbox" id="practice">
+          Practice match: stays on this PC. It's not posted to Discord, sent to the league site, or counted in stats.</label>
         <button class="primary" id="go">Start match</button>
         <p class="empty" style="margin-bottom:0">Trigger button presses, life corrections and turn changes are logged automatically once a match is running.</p>
       </div></details>`;
@@ -345,7 +347,8 @@
         p1_deck: document.getElementById("d1").value,
         p2_deck: document.getElementById("d2").value,
         first: document.getElementById("first").value,
-        reset_life: document.getElementById("rl").checked });
+        reset_life: document.getElementById("rl").checked,
+        practice: document.getElementById("practice").checked });
       viewLive();
     };
   }
@@ -701,7 +704,7 @@
         <h3>All matches</h3>
         ${all.length ? `<table><thead><tr><th>Date</th><th>Source</th><th>Your deck</th><th>Opponent</th><th>Opponent's deck</th><th>Result</th><th class="num">Turns</th><th class="num">Unused AP</th><th class="num">False triggers</th><th class="num">Length</th></tr></thead><tbody>
           ${[...all].reverse().map(m => `<tr class="click" data-id="${esc(m.id)}">
-            <td>${esc(dateStr(m.started))}</td><td><span class="pill ${srcOf(m) === "vod" ? "vod" : "src"}">${srcOf(m) === "vod" ? "VOD" : (m.discord_match && !(m.events || []).length ? "Discord" : "Live")}</span></td><td>${esc(m.p1_deck)}</td><td>${esc(m.p2_name || "–")}</td><td>${esc(m.p2_deck)}</td>
+            <td>${esc(dateStr(m.started))}</td><td><span class="pill ${srcOf(m) === "vod" ? "vod" : "src"}">${srcOf(m) === "vod" ? "VOD" : (m.discord_match && !(m.events || []).length ? "Discord" : "Live")}</span>${m.practice ? ' <span class="pill draw">Practice</span>' : ""}</td><td>${esc(m.p1_deck)}</td><td>${esc(m.p2_name || "–")}</td><td>${esc(m.p2_deck)}</td>
             <td><span class="pill ${m.result}">${esc(m.result === "win" ? "Win" : m.result === "loss" ? "Loss" : m.result === "draw" ? "Draw" : "No result")}</span>${m.confirmed === false ? ` <span class="pill draw">Unconfirmed</span>${SHARED ? "" : ` <button class="small" data-confirm="${esc(m.id)}">Confirm</button>`}` : ""}</td>
             <td class="num">${m.final_turn || "–"}</td><td class="num">${(m.events || []).filter(e => e.kind === "ap_unused").length}</td><td class="num">${falseCount(m)}</td><td class="num">${fmt(m.duration || 0)}</td></tr>`).join("")}
         </tbody></table>` : `<p class="empty">No matches yet.${SHARED ? "" : " Start one on the Live match tab."}</p>`}
