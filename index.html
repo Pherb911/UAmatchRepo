@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-build" content="30">
+<meta name="app-build" content="31">
 <title>Match tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -963,6 +963,18 @@
         </details>
       </div>
 
+      <!-- ── UA League site ── -->
+      <div class="card" style="margin-top:18px">
+        <h2>UA League site</h2>
+        <p class="muted" style="margin:0 0 10px">Finished matches and saved decks are sent to your league site, where players log in with Discord.</p>
+        <label style="display:block;margin-bottom:6px">Site address
+          <input id="lg-url" type="text" placeholder="https://ua-league.yourname.workers.dev" style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px" value="${esc(bot.site_url || '')}"></label>
+        <label style="display:block;margin-bottom:14px">Upload key
+          <input id="lg-key" type="password" autocomplete="off" placeholder="${bot.upload_key_set ? 'Saved (leave blank to keep it)' : 'The UPLOAD_KEY you set in Cloudflare'}" style="display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font-size:14px" value=""></label>
+        <button id="lg-save">Save and send now</button>
+        <p id="lg-status" style="margin:10px 0 0;min-height:1.4em"></p>
+      </div>
+
       <!-- ── Saved decks (every player) ── -->
       <div class="card" style="margin-top:18px">
         <h2>Saved decks</h2>
@@ -1060,6 +1072,16 @@
         loadDecks();
       });
     }
+    document.getElementById("lg-save").onclick = async () => {
+      const el = document.getElementById("lg-status");
+      const body = { site_url: document.getElementById("lg-url").value.trim() };
+      const k = document.getElementById("lg-key").value.trim(); if (k) body.upload_key = k;
+      await api("/api/bot/config", body);
+      el.textContent = "Sending…"; el.style.color = "var(--muted)";
+      const r = await api("/api/league/push", {});
+      el.textContent = r.ok ? "✅ Sent! Open your site to check." : "❌ " + r.error;
+      el.style.color = r.ok ? "var(--good)" : "var(--warn)";
+    };
     loadDecks();
   }
 
